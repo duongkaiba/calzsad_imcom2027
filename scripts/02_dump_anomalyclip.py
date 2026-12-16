@@ -34,8 +34,8 @@ import subprocess
 import shutil
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
-from lib.config import load_config
-from lib.medical_meta import generate_meta_json
+from calzsad.config import load_config
+from calzsad.metadata import generate_meta_json
 
 cfg = load_config()
 
@@ -70,7 +70,7 @@ def ensure_meta_json():
     """Auto-generate meta.json for datasets that don't have one yet."""
     import json
     sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
-    from lib.medical_meta import generate_meta_json as gen_medical
+    from calzsad.metadata import generate_meta_json as gen_medical
 
     MEDICAL = {
         'Brain':  ('medical/Brain_AD/BraTS2021_slice', 'brain'),
