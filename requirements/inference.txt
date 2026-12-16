@@ -1,0 +1,9 @@
+-r ../requirements.txt
+torch>=2.5
+torchvision>=0.20
+open_clip_torch>=2.24
+ftfy
+Pillow>=9.0
+tqdm
+matplotlib>=3.7
+tabulate
