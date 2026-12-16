@@ -1,0 +1,9 @@
+dataset,class_name,split,n_available,n_pool,max_K,conditions
+MVTecAD2,can,validation,46,46,46,regular
+MVTecAD2,fabric,validation,43,43,43,regular
+MVTecAD2,fruit_jelly,validation,37,37,37,regular
+MVTecAD2,rice,validation,35,35,35,regular
+MVTecAD2,sheet_metal,validation,19,19,19,regular
+MVTecAD2,vial,validation,41,41,41,regular
+MVTecAD2,wallplugs,validation,33,33,33,regular
+MVTecAD2,walnuts,validation,48,48,48,regular
