@@ -1,0 +1,16 @@
+diff --git a/dataset/base_dataset.py b/dataset/base_dataset.py
+index 883914e..ded3af1 100644
+--- a/dataset/base_dataset.py
++++ b/dataset/base_dataset.py
+@@ -15,7 +15,10 @@ class DataSolver:
+     def __init__(self, root, clsnames):
+         self.root = root
+         self.clsnames = clsnames
+-        self.path = os.path.join(root, 'meta.json')
++        # CalZSAD: ADACLIP_META picks the metadata file, so the same frozen
++        # detector can be run over the train-normal calibration pool
++        # (meta_calib.json) without disturbing the default test metadata.
++        self.path = os.path.join(root, os.environ.get('ADACLIP_META', 'meta.json'))
+ 
+     def run(self):
+         with open(self.path, 'r') as f:
