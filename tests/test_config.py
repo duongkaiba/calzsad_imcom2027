@@ -3,7 +3,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
-from lib.config import load_config, ROOT
+from calzsad.config import load_config, ROOT
 
 
 class ConfigTests(unittest.TestCase):
