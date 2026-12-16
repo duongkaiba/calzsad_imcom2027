@@ -40,7 +40,7 @@ import pandas as pd
 from scipy import stats
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
-from lib.operational import conformal_threshold  # noqa: E402
+from calzsad.method import (conformal_threshold)
 
 FROZEN = os.path.join(os.path.dirname(__file__), '..', 'results', 'paper',
                       'frozen_image_level')
