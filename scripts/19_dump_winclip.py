@@ -35,7 +35,7 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 CALZSAD_DIR = os.path.abspath(os.path.join(SCRIPT_DIR, '..'))
 
 sys.path.insert(0, CALZSAD_DIR)
-from lib.config import load_config
+from calzsad.config import load_config
 
 cfg = load_config()
 WINCLIP_DIR = cfg['winclip_repo']
