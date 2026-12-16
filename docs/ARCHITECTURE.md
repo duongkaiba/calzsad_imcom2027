@@ -33,6 +33,7 @@ inference path.
 
 | Responsibility | Module and function |
 |---|---|
+| Stateful calibrator API (`fit`, `score`, `predict`) | `calzsad/method.py::CALZSAD` |
 | Convert detector maps into image scores | `calzsad/method.py::tail_image_score` |
 | Stable class-specific calibration sampling for experiments | `calzsad/evaluation.py::calibration_rng`, `draw_calibration` |
 | Threshold and finite-sample feasibility | `calzsad/method.py::conformal_threshold`, `is_feasible`, `min_feasible_alpha` |
@@ -89,18 +90,21 @@ paper point is K=20 and alpha=0.05; MVTec AD 2 uses K=19.
 ## Minimal use of the method
 
 ```python
-from calzsad.method import tail_image_score, conformal_threshold
+from calzsad import CALZSAD
 
 # Inputs come from the same frozen detector and the same target class.
 # normal_maps: [K, H, W], all normal, separate from test images.
 # test_maps: [N, H, W].
-normal_scores = tail_image_score(normal_maps)
-threshold, feasible = conformal_threshold(normal_scores, alpha=0.05)
-if not feasible:
+cal = CALZSAD(alpha=0.05).fit(normal_maps)
+if not cal.feasible_:
     raise ValueError("Insufficient calibration images for this nominal budget")
-test_scores = tail_image_score(test_maps)
-is_anomaly = test_scores >= threshold
+is_anomaly = cal.predict(test_maps)
 ```
+
+`CALZSAD` is a thin wrapper around the functional primitives
+`calzsad.method.tail_image_score` and `calzsad.method.conformal_threshold`
+(which can also be called directly). Pass `strict=True` to raise `ValueError`
+automatically when `alpha < 1 / (K + 1)`.
 
 The variables in this example are detector outputs supplied by the caller, not
 bundled example research data. For full evaluation and split rules, follow

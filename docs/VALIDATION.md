@@ -11,8 +11,8 @@ complete image-to-paper experiment has been rerun.
 | Scientific core preservation | All 17 original operational functions retain identical ASTs after splitting into `calzsad/method.py` and `calzsad/evaluation.py`; data, metrics and metadata files remain byte-identical to their research sources. Provenance is recorded in `core-provenance.json` |
 | Reference evidence integrity | All 114 artifact checksums in `paper-evidence.sha256` matched |
 | Camera-ready numerical verification | 240 comparisons, 0 mismatches, including reference-table sanity checks and the covered LaTeX values |
-| Independent checkout | A separate local clone passed the verifier and all 10 tests using the newly installed minimal environment |
-| Unit and integration checks | 10 passed: finite-sample boundary, tie decision, budget oracle, class-specific random draws, tail readout, class aggregation, path configuration, CLI relocation and missing-evidence failure |
+| Independent checkout | A separate local clone passed the verifier and all 12 tests using the newly installed minimal environment |
+| Unit and integration checks | 12 passed: finite-sample boundary, tie decision, budget oracle, class-specific random draws, tail readout, class aggregation, CALZSAD wrapper API, path configuration, CLI relocation and missing-evidence failure |
 | Original/release CLI regression | On the same explicit test fixture, both operational CSV outputs matched exactly, including per-class records across eight calibration seeds |
 | Detector patches | Both patches applied to recorded upstream base files and reconstructed the research checkout's affected Python files byte for byte |
 | Script syntax | All released Python scripts parsed |

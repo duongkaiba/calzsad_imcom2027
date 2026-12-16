@@ -14,8 +14,9 @@ No detector retraining or anomaly labels are required for calibration.
 ![CAL-ZSAD calibration and inference architecture](assets/figures/architecture.png)
 
 Calibration runs once per class. Inference uses the same score readout and the
-stored threshold. The method lives in **`calzsad/method.py`**:
-`tail_image_score` → `conformal_threshold`. See the [function map](docs/ARCHITECTURE.md).
+stored threshold. The method lives in **`calzsad/method.py`** (`CALZSAD`,
+`tail_image_score`, `conformal_threshold`). See the
+[function map](docs/ARCHITECTURE.md).
 
 ## Results
 
@@ -70,7 +71,7 @@ For raw-image inference, configure `configs/paths.local.yaml` from the
 | `results/paper/` | Reference evidence; new runs write to `outputs/` |
 | `tests/` | CPU unit and integration checks |
 
-**10 tests passed; 240 numerical comparisons, 0 mismatches.** These verify the
+**12 tests passed; 240 numerical comparisons, 0 mismatches.** These verify the
 core and recorded evidence, not a full rerun of GPU inference.
 [Validation details and remaining limits](docs/VALIDATION.md).
 
