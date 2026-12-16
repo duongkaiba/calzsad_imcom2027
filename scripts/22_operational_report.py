@@ -19,7 +19,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
-from lib.config import load_config
+from calzsad.config import load_config
 
 PRIMARY_K, PRIMARY_ALPHA, SCORE = 20, 0.05, 'top1pct'
 MODELS = ['winclip', 'anomalyclip', 'adaclip', 'aaclip']
