@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-34_validate_aupro.py — validate lib.metrics.aupro against an exact-threshold
+34_validate_aupro.py — validate calzsad.metrics.aupro against an exact-threshold
 reference, independently implemented.
 
 Why: aupro used to build its threshold grid uniformly over the score range,
@@ -11,11 +11,11 @@ large has to be shown to be a fix and not a second bug, so this compares four
 computations of the same quantity on the same data:
 
   reference   exact-threshold integral, written here from the PRO definition
-              without reusing anything in lib.metrics. FPR(t) is a step function
+              without reusing anything in calzsad.metrics. FPR(t) is a step function
               of t whose breakpoints are the normal-pixel values, so evaluating
               PRO at those breakpoints and summing PRO * dFPR is exact up to the
               rank spacing used (reported, ~1e-6 in FPR).
-  fixed       lib.metrics.aupro as it now stands (FPR-quantile grid, n_th=80).
+  fixed       calzsad.metrics.aupro as it now stands (FPR-quantile grid, n_th=80).
   old_80      the previous score-uniform grid at its original n_th=80.
   old_dense   the same score-uniform grid at a very large n_th.
 
@@ -44,9 +44,9 @@ import pandas as pd
 from scipy import ndimage
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
-from lib.config import load_config
-from lib.data import load_classes
-from lib.metrics import aupro as aupro_fixed, pixel_metrics
+from calzsad.config import load_config
+from calzsad.data import load_classes
+from calzsad.metrics import aupro as aupro_fixed, pixel_metrics
 
 # the case that motivated the fix, plus one per remaining detector and a
 # small-map and a large-map case so the check is not specific to one scale
@@ -63,7 +63,7 @@ DEFAULT_CASES = [
 
 def reference_aupro(maps, masks, fpr_limit=0.3, max_thresholds=200_000,
                     max_imgs=150, seed=0):
-    """Exact-threshold PRO integral. Independent of lib.metrics."""
+    """Exact-threshold PRO integral. Independent of calzsad.metrics."""
     masks = (np.asarray(masks) > 0.5)
     maps = np.asarray(maps, dtype=np.float64)
     idx = np.where(masks.reshape(len(masks), -1).any(1))[0]
