@@ -1,0 +1,22 @@
+{
+  "naive": {
+    "rho": -0.47784551132122055,
+    "p": 4.969139416668442e-07,
+    "n": 100,
+    "note": "detector x class pairs treated as independent"
+  },
+  "cluster_bootstrap": {
+    "rho": -0.47650953469948654,
+    "ci_lo": -0.6284441987438835,
+    "ci_hi": -0.2867214129337163,
+    "n_boot": 10000,
+    "n_clusters": 25,
+    "note": "resamples classes with all their detector rows; cluster key is (dataset, lowercased class name)"
+  },
+  "cluster_permutation": {
+    "rho_obs": -0.47784551132122055,
+    "p": 0.0,
+    "n_perm": 10000,
+    "note": "permutes the class-level pairing; two-sided"
+  }
+}

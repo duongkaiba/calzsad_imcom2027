@@ -1,0 +1,1008 @@
+%% CAL-ZSAD -- IMCOM 2027 submission
+%% Regular paper: 5-8 pages, IEEE conference format, single-blind.
+%% Build:  pdflatex main && pdflatex main
+%%
+%% Terminology conventions (keep stable across sections):
+%%   "calibration-to-deployment mismatch"  general prose for the calibration
+%%       and deployment distributions differing
+%%   "bias"                                only for a biased threshold or
+%%       operating-point estimate, never for the distributional difference
+%%   "operating-point reliability", "class-wise reliability",
+%%       "false-positive budget", "operating point", "read-out"
+%%   Three sources of error stay separate and are never conflated:
+%%       "finite-K calibration uncertainty" / "threshold variance"
+%%           the spread of the order statistic over calibration draws
+%%       "evaluation-set noise"
+%%           the binomial error of an FPR estimated on n normal test images
+%%       "persistent deviation" / "calibration-to-deployment mismatch"
+%%           what remains after both of the above, claimed only where a
+%%           controlled comparison establishes it (Section VI-D)
+%%   No em dashes. Use periods, commas, colons, semicolons, parentheses.
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage{fontawesome}
+%% stfloats lets a double-column float sit at the bottom of a page as well as
+%% the top. With four figure* and three table* floats in eight pages, top-only
+%% placement leaves large gaps; this recovers them.
+\usepackage{stfloats}
+%% Float placement. Four double-column figures and four tables in eight pages
+%% leave large gaps under IEEEtran's defaults, which reserve up to 30% of a
+%% page for text before a float may be placed. These values let a float take a
+%% fuller page and let a float page be accepted when it is 70% full.
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.75}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.70}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+
+\newcommand{\FPR}{\operatorname{FPR}}
+\newcommand{\CZ}{CAL-ZSAD}
+
+\begin{document}
+
+\title{\CZ{}: Normal-Only Operating-Point Calibration for Frozen Zero-Shot Anomaly Detectors}
+
+\author{
+\IEEEauthorblockN{Duong Nguyen\textsuperscript{1,2}}
+\IEEEauthorblockA{
+\textit{$^{(1)}$University of Information Technology} \\
+\textit{$^{(2)}$Vietnam National University, Ho Chi Minh City} \\
+Ho Chi Minh City, Vietnam \\
+250101084@grad.uit.edu.vn
+}
+\and
+\IEEEauthorblockN{Nhan Thi Cao\textsuperscript{1,2,*}}
+\IEEEauthorblockA{
+\textit{$^{(1)}$University of Information Technology} \\
+\textit{$^{(2)}$Vietnam National University, Ho Chi Minh City} \\
+Ho Chi Minh City, Vietnam \\
+$^{(*)}$Corresponding author \\
+nhanct@uit.edu.vn
+}
+}
+
+%% IMCOM 2027 copyright notice: first page, first column only.
+\IEEEpubid{\makebox[\textwidth][l]{%
+\makebox[\columnwidth][l]{979-8-3195-1257-4/27/\$31.00~\copyright2027 IEEE}%
+\hfill}}
+\maketitle
+
+\begin{abstract}
+CLIP-based zero-shot anomaly detection ranks anomalies well but does not
+specify a deployment threshold: anomaly-score distributions differ across
+target classes, so the same numerical threshold does not imply the same
+false-positive rate.
+We formulate normal-only operating-point calibration for frozen detectors and
+propose \CZ{}, which builds an image-level score from the detector output and
+selects a class-specific threshold from normal target-class images under a
+prescribed false-positive budget, without anomaly labels or retraining.
+Aggregating the high-score tail of the anomaly map improves the recall
+attainable at the same budget by 2.6 to 7.7 points on three of four detectors.
+Across four detectors and 27 target classes in six domains, macro FPR remains
+near a 5\% budget (5.1--6.5\%), while individual classes show substantial
+dispersion.
+An exchangeable finite-sample null with the same sample sizes reproduces much
+of this variation, showing that class-wise deviation alone is not evidence of
+distribution mismatch. On classes with 400 to 1041 normal evaluation images,
+FPR across calibration draws has a standard deviation of 4.2 points versus
+0.7 points from evaluation-set sampling noise.
+MVTec AD 2 further shows that detector-specific deviations beyond this
+finite-sample baseline can be identified in a controlled-shift setting.
+These results show that operational reliability must be assessed relative to
+finite-calibration uncertainty rather than inferred from aggregate FPR or
+class-wise dispersion alone.
+\end{abstract}
+
+\begin{IEEEkeywords}
+zero-shot anomaly detection, operational calibration, false-positive budget,
+threshold selection, conformal prediction, distribution shift
+\end{IEEEkeywords}
+
+%% =====================================================================
+\section{Introduction}
+%% =====================================================================
+
+Anomaly detection is central to applications from industrial quality
+inspection \cite{bergmann2019mvtec,zou2022visa} to medical imaging
+\cite{bao2024bmad,huang2024mvfa}. Large vision--language models such as CLIP
+\cite{radford2021clip} enabled zero-shot anomaly detection (ZSAD), in which a
+model flags defects on unseen product classes without target-class training
+data \cite{jeong2023winclip}. These methods differ mainly in how CLIP is
+adapted: hand-crafted prompts with multi-scale windows
+\cite{jeong2023winclip}, learned object-agnostic prompts
+\cite{zhou2024anomalyclip}, prompts generated per image \cite{cao2024adaclip},
+or adaptation of both the language and the visual space \cite{ma2025aaclip},
+with later work refining prompt architecture and feature extraction
+\cite{gu2024filo,qu2025bayespfl,gao2026adaptclip,fang2025afclip}. Recent CLIP-based ZSAD methods achieve strong image-level ranking
+performance on benchmarks such as MVTec-AD and VisA
+\cite{jeong2023winclip,zhou2024anomalyclip,cao2024adaclip,ma2025aaclip}.
+
+\IEEEpubidadjcol
+All of them output an anomaly score per image and per pixel, but an inspection
+system acts on decisions, and turning a score into a decision requires a
+threshold. For that threshold to be operationally meaningful it should
+correspond to a controlled or interpretable false-alarm rate.
+
+\textbf{A threshold does not have a stable meaning across target classes.}
+Suppose a detector
+returns anomaly score $q = 0.7$ for an image. Whether that image is flagged
+depends on the target class. With AnomalyCLIP calibrated to a 5\%
+false-positive budget on the data used in this paper, the threshold for class
+\texttt{hazelnut} is $0.87$ and the threshold for \texttt{carpet} is $0.30$
+(Fig.~\ref{fig:motivation}a). The value $q = 0.7$ therefore falls below the
+threshold of the first class and above the threshold of the second. These two
+classes are not an isolated pair: across all 27 target classes of the same
+detector at the same budget, the calibrated thresholds range from $0.30$ to
+$0.87$, so $q = 0.7$ lies above the threshold of 18 classes and below the
+threshold of the remaining 9 (Fig.~\ref{fig:motivation}b).
+
+Ranking metrics do not resolve this. AUROC is invariant to any monotone
+transformation of the score, so it does not determine where a deployment
+threshold should be placed.
+
+\textbf{Research question.} How can a zero-shot anomaly detector be turned
+from a ranking model into a deployable decision system when no anomalous data
+from the target domain is available?
+
+\textbf{Central thesis.} Calibration selects an operating point; detector
+separability determines the recall attainable at that point.
+
+\textbf{Terminology.} We use \emph{calibration} in the operational sense of
+selecting a deployment decision rule under a prescribed false-positive budget,
+not probabilistic calibration of predicted confidence
+\cite{guo2017calibration}; methods and metrics of the latter kind, such as
+temperature scaling and expected calibration error \cite{naeini2015ece}, are
+outside our scope. An \emph{operating point} is the decision rule induced by a
+threshold under such a budget.
+
+\textbf{Approach.} \CZ{} leaves the detector frozen and adds two deployment
+stages: it constructs an image-level operational score from the anomaly map,
+then calibrates a class-specific threshold from $K$ normal target-class images
+under the budget, using no anomalous images, no region labels and no parameter
+updates. The detector remains zero-shot with respect to the target class, while
+deployment uses target-class normal images; we do not describe the complete
+pipeline as pure zero-shot.
+
+\textbf{Contributions.} We formulate normal-only operating-point calibration
+for frozen ZSAD detectors as a deployment problem distinct from anomaly
+ranking. We instantiate this formulation in \CZ{} by combining a fixed
+top-tail read-out with a class-specific order-statistic threshold adopted from
+conformal prediction. The empirical study establishes when the read-out
+improves fixed-budget discrimination, compares threshold rules under matched
+calibration data, and quantifies two limits of the resulting operating point:
+the resolution with which a false-alarm level can be targeted from $K$
+calibration images, and the uncertainty that $K$ images induce even under
+exchangeability, which is the baseline against which any claim of
+calibration-to-deployment mismatch has to be judged.
+
+\begin{figure*}[!tb]
+\centering
+\includegraphics[width=\linewidth]{figs/fig1_threshold_meaning.pdf}
+\caption{\textbf{One score value, two opposite decisions.} (a) Normal-image
+score distributions for two MVTec classes, same detector (AnomalyCLIP) and
+budget ($\alpha = 5\%$): $q = 0.7$ (red line) falls below one class's
+calibrated threshold and above the other's. (b) The pair is not hand-picked.}
+\label{fig:motivation}
+\end{figure*}
+
+%% =====================================================================
+\section{Related Work}
+%% =====================================================================
+
+\textbf{ZSAD and label-free thresholding.} Existing CLIP-based ZSAD detectors
+differ mainly in their adaptation mechanisms
+\cite{jeong2023winclip,zhou2024anomalyclip,cao2024adaclip,ma2025aaclip,gu2024filo,qu2025bayespfl,gao2026adaptclip,fang2025afclip},
+and are primarily developed and evaluated for anomaly ranking and localization
+rather than for selecting a deployment operating point under a prescribed
+false-alarm budget. Among threshold rules, histogram- and
+cluster-based methods such as Otsu's \cite{otsu1979threshold} optimize a
+geometric criterion on the score distribution and so do not target a prescribed
+false-positive rate, while peaks-over-threshold and extreme-value methods
+\cite{coles2001extreme} estimate extreme tail quantiles but rely on a
+parametric tail model. \CZ{} selects a normal-only threshold from an order
+statistic of the calibration scores under an explicit budget, without a tail
+model, and Section~\ref{sec:rules} compares both families against it.
+Few-normal-shot approaches such as WinCLIP+ \cite{jeong2023winclip} and
+AdaptCLIP \cite{gao2026adaptclip} condition anomaly scoring on normal
+target-class reference images to improve discrimination. \CZ{} instead uses
+normal target-class images only to place a frozen detector at an operating
+point, with no parameter updates. The two address different stages, since
+representation adaptation improves ranking and deployment still requires
+threshold selection.
+
+\textbf{Conformal anomaly detection.} The order statistic used here is a
+standard conformal construction
+\cite{vovk2005conformal,angelopoulos2023conformal}, and we do not claim the
+mechanism as a contribution. Conformal methods have also been applied to
+anomaly detection \cite{yuan2026conformal,estievenart2025riskbased}, including
+explicit control of false-alarm or risk levels. These works primarily study
+industrial process or time-series settings rather than frozen vision-language
+ZSAD detectors. Our focus is therefore not the order-statistic mechanism
+itself, but its deployment role for frozen ZSAD: class-specific operating-point
+selection, its finite-calibration uncertainty, and its interaction with the
+detector's image-level read-out. What we contribute is this deployment
+formulation, together with the read-out analysis, the finite-sample analysis of
+the resulting operating point, and the class-wise reliability evaluation at a
+fixed budget.
+
+%% ---------------------------------------------------------------------
+%% The problem-setting comparison table was removed for length. Every
+%% row of it is stated in the Related Work paragraphs above, including
+%% the optimization-target contrast that was its last column, so no
+%% claim depends on it. Restore from git history if a page becomes
+%% available.
+%% ---------------------------------------------------------------------
+
+Throughout, we keep two properties separate. \emph{Discrimination} is
+characterized by metrics such as AUROC, average precision, and the \emph{recall ceiling}
+$\max\{\text{recall} : \FPR_c \le \alpha\}$. It depends on the detector and the
+read-out, and is independent of the selected operating threshold.
+\emph{Operational calibration} is characterized by achieved FPR, worst-class
+FPR, compliance, and oracle-based operating-point comparisons. It depends on
+the threshold-selection rule. \CZ{} does not create discrimination that the
+detector does not already provide.
+
+%% =====================================================================
+\section{Problem Formulation}
+\label{sec:formulation}
+%% =====================================================================
+
+\textbf{Detector.} Let $f_\theta$ be a \emph{frozen} ZSAD detector: no
+retraining and no update to prompts or adapters anywhere in the application of
+\CZ{}. For an image $x$ it produces a pixel-level anomaly map $M(x) \in
+\mathbb{R}^{H \times W}$ and, depending on the detector, a native image-level
+score, larger meaning more anomalous.
+
+\textbf{Source--target setting.} The detector is set up on a source domain and
+applied zero-shot to the $C$ classes of an unseen target domain. For each
+target class $c$ we are given a calibration set of $K$ \emph{normal} images
+$X_c^{n}$, containing no anomalous images and no region labels. This is the
+only data assumption beyond the detector, and it matches deployment practice,
+where normal images are inexpensive to collect and annotated defects are not.
+
+\textbf{Operating point and decision.} \CZ{} builds an image-level score $q(x)$
+from $M(x)$ (Section~\ref{sec:readout}). At threshold $t$ the decision rule is
+$\hat y(x) = \mathbb{1}[\,q(x) \ge t\,]$, and the false-positive rate of class
+$c$ is defined over that class's normal-image distribution,
+$\FPR_c(t) = \Pr_{x \sim P_{\text{normal},c}}(q(x) \ge t)$.
+
+\textbf{Objective.} Given a target level $\alpha$ (default $5\%$), the goal is
+to select a class-specific threshold $t_{c,\alpha}$ \emph{from $X_c^{n}$
+alone} so that the resulting operating point targets the prescribed
+false-positive budget for class $c$. The recall attainable at that budget is
+determined by detector separability and the chosen read-out rather than by the
+thresholding rule alone. Because the threshold is calibrated per class, every
+metric is computed \emph{within a class first and macro-averaged afterwards}.
+A pooled FPR is reported only as a secondary figure, since it can hide
+class-specific violations (Section~\ref{sec:main}).
+
+\textbf{Assumption.} For continuous $q$ and exchangeability between the
+calibration and deployment samples, the conformal construction provides
+finite-sample marginal control
+\cite{vovk2005conformal,angelopoulos2023conformal}. It does \emph{not} imply deterministic
+per-class FPR control on every calibration draw. The validity of this control
+can degrade under distribution shift. We state the assumption here rather than
+among the limitations because the control it provides is marginal rather than
+per-draw, which Section~\ref{sec:main} measures directly.
+
+\textbf{Test-label-informed reference points.} To separate sources of loss we
+define two references that are \emph{not deployable}. The
+\emph{budget-constrained empirical oracle} is the main comparator,
+\begin{equation}
+t^{*}_{c,\alpha} = \arg\max_{t:\,\FPR_c(t)\le\alpha} F1_c(t),
+\quad
+F1^{*}_{\alpha} = \frac{1}{C}\sum_{c=1}^{C} F1_c\big(t^{*}_{c,\alpha}\big).
+\end{equation}
+The constraint is applied \emph{per class before macro-averaging}, matching the
+per-class semantics of \CZ{}'s threshold; a pooled constraint is rejected
+because it would let false alarms be distributed unevenly across classes. This
+is a reference operating point informed by test labels under the same
+constraint, \emph{not} a theoretical ceiling. A second reference, the
+\emph{realized-budget oracle}, replaces $\alpha$ by the FPR \CZ{} actually
+achieves, which separates the loss caused by threshold selection from the loss
+caused by detector separability.
+
+Two further quantities are used below. The \emph{recall ceiling} is
+$\max\{\operatorname{Recall}_c(t) : \FPR_c(t) \le \alpha\}$, which measures
+discrimination at the budget and does not depend on the threshold-selection
+rule. \emph{Compliance} is the fraction of classes with
+$\FPR_c \le \alpha + \epsilon$, computed per calibration draw and then
+averaged over draws; it is an empirical diagnostic rather than a conformal
+guarantee, since $\epsilon$ is fixed in advance and does not follow from
+conformal theory.
+
+%% The metric glossary table was removed for length. Its
+%% definitions are preserved in the caption of the main
+%% operating-point table and in Section III below.
+
+
+%% =====================================================================
+\section{Proposed Method: \CZ{}}
+%% =====================================================================
+
+\CZ{} has two steps: construct an operational score, then select a normal-only
+threshold under the budget (Fig.~\ref{fig:pipeline}). Calibration runs once per
+target class and stores a single number.
+
+\subsection{Operational score construction}
+\label{sec:readout}
+
+Many detectors produce a native image-level score by a fixed aggregation of the
+anomaly map. We replace it with a tail statistic of the map,
+\begin{equation}
+q(x) = \frac{1}{|\mathcal{T}_\rho(x)|} \sum_{u \in \mathcal{T}_\rho(x)} M_u(x),
+\end{equation}
+where $\mathcal{T}_\rho(x) = \{u : M_u(x) \ge
+\operatorname{Quantile}_{1-\rho}(M(x))\}$ and $\rho = 1\%$ is fixed in advance
+for all four detectors, with no per-detector or per-dataset tuning. Note that
+$\operatorname{Quantile}_{0.99}$ is a threshold value, whereas $q(x)$ is the
+mean of the top 1\% of pixels. Table~\ref{tab:readout} shows that the two give
+different results on every detector.
+
+\emph{Scope of the claim.} Within \CZ{}, score construction is the component
+that can alter score ordering and therefore discrimination; the subsequent
+order-statistic calibration only selects an operating point. Tail aggregation
+can improve fixed-budget separability when the high-score region of the map
+carries evidence beyond the native image-level summary, and provides no benefit
+when the native score is already equivalent to an extremal statistic of the
+map. Section~\ref{sec:readout-res} quantifies both cases.
+
+\subsection{Normal-only threshold selection}
+\label{sec:threshold}
+
+Following the standard finite-sample conformal construction
+\cite{vovk2005conformal,angelopoulos2023conformal}, given $K$ calibration
+scores $q_1,\dots,q_K$ on $X_c^{n}$, the threshold is an order statistic,
+\begin{equation}
+m = \min\Big(\big\lceil (K+1)(1-\alpha) \big\rceil,\ K\Big),
+\qquad
+t_{c,\alpha} = q_{(m)},
+\label{eq:conformal}
+\end{equation}
+with $q_{(1)} \le \dots \le q_{(K)}$. The rule does not assume a parametric
+form for the normal-score distribution, avoiding reliance on a Gaussian tail
+model such as $\mu + z_{1-\alpha}\sigma$.
+
+\textbf{Finite-sample feasibility.} The calibration size limits the false-alarm
+levels the adopted non-randomized order-statistic rule can target, which is a
+property of that rule rather than a new result in conformal prediction.
+Rule~\eqref{eq:conformal} targets $\alpha$ only when
+\begin{equation}
+\alpha \ \ge\ \frac{1}{K+1}.
+\label{eq:feasible}
+\end{equation}
+Otherwise $\lceil (K+1)(1-\alpha) \rceil > K$, the threshold degenerates to the
+maximum calibration score $\max_i q_i$, and the realized threshold no longer
+changes with $\alpha$. For $\alpha = 5\%$ this requires $K \ge 19$.
+Configurations that violate the condition are labeled \emph{finite-sample
+infeasible} and are not described as targeting $\alpha$.
+
+\subsection{Why there is no per-class score normalization}
+\label{sec:nonorm}
+
+Per-class normalization, for example $z = (q - \mu_c)/\sigma_c$, is positive
+affine for $\sigma_c > 0$ and therefore order-preserving within a class, and
+the threshold is itself an order statistic on that same class, so
+$z(x) > z_{(k)} \iff q(x) > q_{(k)}$ for every $k$. It changes neither the
+ordering nor the decisions, so we take the order statistic on the raw
+scores.
+
+\subsection{Properties and scope}
+\label{sec:props}
+
+\CZ{} requires only an anomaly-map interface, adds no input beyond $K$
+unlabeled normal images per class, and costs one tail statistic per image and
+one order statistic per class. We do not calibrate pixel-level thresholds: the
+construction treats images as the calibration units, and pixel scores within an
+image are dependent, so it provides no corresponding pixel-level guarantee.
+
+\begin{figure*}[!tb]
+\centering
+\includegraphics[width=\linewidth]{figs/calzsad_architecture_paper.pdf}
+\caption{\CZ{}. Calibration runs once per target class: $K$ normal images give
+$K$ scores and the threshold is the $m$-th order statistic of them, so it is
+one of those scores (filled marker) and is the only number stored per class.
+Inference applies the identical score construction to a test image and compares
+the result against the stored threshold. The detector is frozen in both phases,
+which is why the score construction is drawn as one shared block.}
+\label{fig:pipeline}
+\end{figure*}
+
+%% =====================================================================
+\section{Experimental Setup}
+%% =====================================================================
+
+\textbf{Detectors.} We evaluate four detectors that span different CLIP
+adaptation mechanisms: WinCLIP \cite{jeong2023winclip} (training-free inference
+with a frozen CLIP), AnomalyCLIP \cite{zhou2024anomalyclip} (object-agnostic
+prompt learning), AdaCLIP \cite{cao2024adaclip} (hybrid static and per-image
+prompting), and AA-CLIP \cite{ma2025aaclip} (text and visual feature
+adaptation, trained on VisA). All four are run with their official weights and
+protocols. They cover different adaptation mechanisms but all belong to the
+CLIP-ZSAD family.
+
+\textbf{Data.} We report 27 target classes across six datasets: MVTec-AD
+\cite{bergmann2019mvtec} (15 classes), MPDD \cite{jezek2021mpdd} (6), BTAD
+\cite{mishra2021vtadl} (3), and the three BMAD \cite{bao2024bmad} medical sets
+Brain MRI, Liver CT and Retina OCT (one class each). Section~\ref{sec:ad2}
+adds MVTec AD 2 \cite{hecklerkram2026mvtecad2} (8 classes) as a separate
+verification.
+
+\textbf{Calibration protocol.} For each target class, the candidate
+calibration pool is the complete official train-normal split, specified as a
+fixed image list in metadata. Each calibration draw samples exactly $K$ normal
+images from that pool, and the full test split is used for evaluation without
+truncation. That split is never used to train or fine-tune any component. The
+primary configuration at $K = 20$ uses all 27 classes, whereas the sweep up to
+$K = 80$ uses a fixed subset of 25 classes with at least 80 available normal
+images, so that the class set remains unchanged across $K$.
+
+\textbf{Candidate-pool size sensitivity.} Truncating every pool to 160 images
+changes macro FPR at $K = 20$ by at most $0.51$ points but changes the
+score-shift label of 1 to 3 of the 27 classes, so we report results from the
+untruncated pools.
+
+\textbf{Hyperparameters.} All hyperparameters are fixed in advance. The image
+score is the mean of the top 1\% of anomaly-map pixels, and the decision rule
+is $q(x) \ge t$ with $t$ given by the order statistic in
+\eqref{eq:conformal}. The primary false-positive budget is $\alpha = 5\%$, and
+$\alpha$ is swept over $1\%$, $2.5\%$, $5\%$ and $10\%$. The primary
+calibration size is $K = 20$, swept over $5$, $10$, $20$, $40$ and $80$.
+We use $K = 20$ to study calibration with limited normal data, close to the
+minimum feasible size of $K = 19$ for $\alpha = 5\%$ under
+\eqref{eq:feasible}. Larger values of $K$ characterize sensitivity to the
+calibration size.
+The compliance tolerance is $\epsilon = 0.02$, and $\epsilon = 0.01$ is reported as
+a sensitivity check. Every configuration uses eight calibration seeds, and
+paired comparisons use the same sampled indices for all settings being
+compared. Macro-averages are taken over classes rather than over datasets,
+because class counts differ by more than an order of magnitude across datasets,
+from 15 MVTec classes to one per medical set.
+
+%% =====================================================================
+\section{Results}
+%% =====================================================================
+
+\subsection{Budget tracking, class-wise reliability, and the oracle gap}
+\label{sec:main}
+
+Table~\ref{tab:main} reports $K = 20$, $\alpha = 5\%$, 27 classes and 8 seeds.
+Macro FPR lies in $5.1$--$6.5\%$ against a 5\% budget on all four detectors,
+which differ in adaptation mechanism and by more than a factor of two in
+discrimination (macro F1 from $31.2$ to $71.5$). The result is consistent
+across the evaluated CLIP-ZSAD adaptation mechanisms. Although macro FPR
+remains close to the target budget, class-wise reliability is substantially
+less consistent, as shown by the worst-class FPR and the compliance rates: the
+worst-class FPR is $19.3$--$32.1\%$, and compliance is $61.6$--$72.2\%$ at
+$\epsilon = 0.02$ and $57.9$--$69.9\%$ at $\epsilon = 0.01$.
+Fig.~\ref{fig:perclass} shows the distribution behind these summaries: most
+classes sit at or below the budget, with a short tail above it.
+
+\textbf{The dispersion must be read against a finite-sample baseline.} A class
+has a median of 30 normal evaluation images, so one false positive moves its
+FPR by more than three points, and the threshold is itself an order statistic of
+20 sampled normals. We therefore simulate the statistics of
+Table~\ref{tab:main} under an exchangeable null: per class, the calibration
+pool and the normal evaluation images come from one distribution, with the real
+pool size, the real number of evaluation normals, $K = 20$ and 8 seeds, so no
+distribution shift exists by construction. That null alone yields a worst-class
+FPR of $18.9\%$ (95\% interval $13.6$ to $26.5$) and compliance of $74.5\%$
+($64$ to $84$) at $\epsilon = 0.02$, so compliance of $62$--$72\%$ is not by
+itself evidence of calibration failure or of score shift. Against this baseline
+the detectors separate: the worst-class FPR of WinCLIP ($32.1\%$) and AA-CLIP
+($30.0\%$) lies above the null interval, AnomalyCLIP ($24.4\%$) at its 94th
+percentile and AdaCLIP ($19.3\%$) at the null median; on compliance and macro
+FPR only AA-CLIP falls outside ($61.6\%$ and $6.5\%$, at the 1st and 99th
+percentiles).
+
+\textbf{Calibration draws, not evaluation-set noise, dominate.} Four classes
+have 400 to 1041 normal evaluation images, so their FPR is resolved to about one
+point, and their evaluation split is fixed across seeds: what moves between
+draws is the threshold. Over these 16 detector-class cells the achieved FPR has
+a standard deviation of $4.2$ points across the 8 draws against $0.7$ points of
+binomial evaluation-set noise, and single classes span the full range (AA-CLIP
+on Brain MRI: $0.0$ to $21.7\%$ about a mean of $5.3\%$). At $K = 20$ the
+operating point is substantially uncertain even where evaluation-set sampling
+noise is small. The spread appears on all four detectors, so it tracks the
+calibration size rather than any one detector.
+
+The pooled FPR is $4.5$--$6.0\%$. Read on its own that column suggests the
+budget is respected almost exactly, which is why class-wise metrics are primary
+here and pooled figures are given only for comparability. On WinCLIP, FPR
+remains at $5.3\%$ while macro F1 is $31.2$: calibration selects an operating
+point and does not create discrimination.
+
+\textbf{Interpretation of the oracle gap depends on compliance.} The budget gap
+in Table~\ref{tab:main} is $2.8$--$5.2$ F1 points, averaged over all
+deployments. Because the oracle is constrained to $\FPR_c \le \alpha$ while the
+method is not constrained at evaluation time, the compliant and non-compliant
+subsets have gaps of opposite sign ($+7.1$ to $+11.3$ and $-4.0$ to $-9.3$ F1
+points), which partially cancel under averaging. The unconditional figure is
+therefore not interpretable as constrained threshold-selection loss. Among
+operating points that satisfy the empirical false-positive budget, \CZ{}
+remains $7.1$--$11.3$ F1 points below the budget-constrained empirical
+oracle.
+
+\begin{table*}[!tb]
+\caption{Main operating point ($K = 20$, $\alpha = 5\%$, 27 classes, 8 seeds).
+Every metric is computed within a class first and macro-averaged over the $C$
+classes afterwards. \emph{macro FPR} is $\frac{1}{C}\sum_c \FPR_c$ and should
+sit near $\alpha$, a value well below it indicating unused budget;
+\emph{worst FPR} is the worst class of each calibration draw, averaged over
+draws, because deployment on a class experiences that class's own rate rather
+than the macro average; \emph{Compl.} is the compliance of
+Section~\ref{sec:formulation}; \emph{macro F1} is F1 within each class at
+$t_{c,\alpha}$ and is not operationally comparable across substantially
+different FPR levels. The gap columns are $F1^{*} - F1_{\CZ{}}$ against the
+budget-constrained oracle and against the realized-budget oracle. The Budget gap
+shown is unconditional, averaged over compliant and non-compliant deployments,
+and is not the primary oracle-gap result; the compliance-conditioned gap is
+given in Section~\ref{sec:main}. The \emph{pooled} columns are computed over
+all samples with classes pooled and are reported for comparability only.}
+\label{tab:main}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrrrrrrrrrr@{}}
+\toprule
+\textbf{Detector} & \textbf{macro} & \textbf{worst} &
+$\lvert\FPR{-}\alpha\rvert$ & \textbf{Compl.} & \textbf{Compl.} &
+\textbf{macro} & \textbf{Oracle} & \textbf{Budget} & \textbf{Realized} &
+\emph{pooled} & \emph{pooled} \\
+ & \textbf{FPR} & \textbf{FPR} & & $\epsilon{=}.02$ & $\epsilon{=}.01$ &
+\textbf{F1} & \textbf{F1} & \textbf{gap} & \textbf{gap} &
+\emph{FPR} & \emph{F1} \\
+\midrule
+WinCLIP     & 5.3 & 32.1 & 5.9 & 70.4 & 65.3 & 31.2 & 36.4 & 5.2 & 6.0 & \emph{4.9} & \emph{36.1} \\
+AnomalyCLIP & 5.1 & 24.4 & 5.0 & 72.2 & 69.9 & 71.5 & 75.3 & 3.8 & 3.7 & \emph{4.5} & \emph{73.7} \\
+AdaCLIP     & 5.7 & 19.3 & 4.7 & 69.9 & 67.1 & 65.0 & 69.4 & 4.4 & 5.1 & \emph{4.8} & \emph{68.2} \\
+AA-CLIP     & 6.5 & 30.0 & 5.7 & 61.6 & 57.9 & 66.5 & 69.3 & 2.8 & 3.9 & \emph{6.0} & \emph{69.0} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[!tb]
+\centering
+\includegraphics[width=\linewidth]{figs/fig2_perclass_fpr.pdf}
+\caption{Class-wise achieved FPR at the main operating point ($K = 20$,
+$\alpha = 5\%$). Each bar is one target class, averaged over the 8 calibration
+draws. The worst-FPR and compliance figures of Table~\ref{tab:main} are
+computed within each draw and then averaged, so they are different statistics
+and slightly higher.}
+\label{fig:perclass}
+\end{figure*}
+
+\subsection{Effect of operational score construction}
+\label{sec:readout-res}
+
+The change in recall ceiling is detector-dependent, so we do not claim a
+universal advantage for tail aggregation. Relative to the native read-out the
+top-1\% mean raises the recall ceiling by $+4.8$ (AnomalyCLIP), $+2.6$
+(AdaCLIP) and $+7.7$ (AA-CLIP) and lowers it slightly on WinCLIP ($-0.5$).
+
+Under the evaluated implementation, WinCLIP's native score is equivalent to the
+anomaly-map maximum: its native and max rows agree to every reported digit on
+all five metrics, so tail aggregation provides no measurable benefit there.
+
+Attained F1 does not always follow the recall ceiling. It rises on AnomalyCLIP
+($+7.1$) and AA-CLIP ($+9.4$) but falls by $0.7$ points on AdaCLIP even though
+its ceiling rises by $2.6$: a better read-out can make a better operating point
+attainable without the calibration rule selecting it, which is again the
+distinction between calibration and discrimination. The tail read-out also
+consumes slightly more of the budget on all four detectors ($5.0 \to 5.3$,
+$4.5 \to 5.1$, $5.3 \to 5.7$, $4.9 \to 6.5$). The
+tail fraction itself is not a sensitive choice: sweeping $\rho$ from $0.1\%$ to
+$10\%$ moves macro FPR by at most $1.5$ points on any detector, and
+$\rho = 1\%$ was fixed before these results were inspected.
+
+\begin{table}[!t]
+\caption{Read-out ablation ($K = 20$, $\alpha = 5\%$, 27 classes). The recall
+ceiling at the budget is the column to compare, being independent of the
+calibration rule. $\Delta$ columns are top-1\% minus native.}
+\label{tab:readout}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & \multicolumn{5}{c}{\textbf{recall ceiling by read-out}} &
+\multicolumn{2}{c}{$\Delta$ vs.\ native} \\
+\cmidrule(lr){2-6}\cmidrule(lr){7-8}
+\textbf{Detector} & native & mean & max & q99 & top-1\% &
+ceiling & F1 \\
+\midrule
+WinCLIP     & \textbf{28.4} & 23.8 & \textbf{28.4} & 27.5 & 27.9 & $-0.5$ & $-0.2$ \\
+AnomalyCLIP & 61.6 & 57.5 & 65.6 & 63.5 & \textbf{66.4} & $+4.8$ & $+7.1$ \\
+AdaCLIP     & 58.6 & 55.1 & 59.5 & 59.3 & \textbf{61.2} & $+2.6$ & $-0.7$ \\
+AA-CLIP     & 53.8 & 51.2 & 60.8 & 61.1 & \textbf{61.5} & $+7.7$ & $+9.4$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Threshold-rule comparison under matched calibration data}
+\label{sec:rules}
+
+Table~\ref{tab:rules} calibrates three rules from the same $K = 20$ draws, so
+the comparison is paired at the level of the individual draw. The conformal
+order statistic tracks the prescribed budget best on all four detectors
+($5.1$--$6.5\%$ macro FPR), whereas the Gaussian rule ($8.8$--$9.9\%$) and the
+plug-in sample quantile ($9.8$--$11.2\%$) overspend it by roughly a factor of
+two and raise the worst-class FPR to $30$--$49\%$. Both buy 3 to 8 points of
+recall with that overspend: a lower threshold detects more and alarms more. The
+plug-in quantile is the weakest because at $K = 20$ its interpolated $0.95$
+quantile falls below the top order statistic, which is the finite-sample
+undercoverage that the $(K+1)$ term in \eqref{eq:conformal} removes. A
+peaks-over-threshold rule on the same 20 scores lands between them
+($7.4$--$9.0\%$), but 20 images leave about six exceedances above a $70\%$ tail
+cut, so we report it as supplementary rather than as a fair test of
+extreme-value modeling. Otsu's method is not part of the matched calibration
+comparison, because it does not target a prescribed false-positive budget:
+applied to the $K$ normal calibration scores alone, its cluster-separation
+objective is not aligned with the operating-point calibration problem
+considered here. We measured it separately, on each class's unlabeled
+evaluation scores, where two clusters exist, and treat that only as a sanity
+reference, since the protocol reads data the other rules never see.
+
+\begin{table}[!t]
+\caption{Threshold rules calibrated from the same $K = 20$ normal draws
+($\alpha = 5\%$, 27 classes, 8 seeds). Recall is realized at each rule's own
+threshold; the recall ceiling of Table~\ref{tab:readout} is not usable here
+because it does not depend on the rule.}
+\label{tab:rules}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+\textbf{Detector} & \textbf{Rule} & \textbf{macro} & \textbf{worst} &
+\textbf{Compl.} & \textbf{macro} \\
+ & & \textbf{FPR} & \textbf{FPR} & $\epsilon{=}.02$ & \textbf{recall} \\
+\midrule
+WinCLIP     & order statistic  & \textbf{5.3} & \textbf{32.1} & \textbf{70.4} & 23.5 \\
+            & $\mu + z\sigma$   & 8.8 & 49.4 & 57.9 & 28.8 \\
+            & $q_{0.95}$       & 10.1 & 48.8 & 50.0 & 30.4 \\
+\midrule
+AnomalyCLIP & order statistic  & \textbf{5.1} & \textbf{24.4} & \textbf{72.2} & 62.3 \\
+            & $\mu + z\sigma$   & 8.9 & 35.6 & 49.5 & 68.5 \\
+            & $q_{0.95}$       & 9.8 & 33.5 & 47.2 & 69.1 \\
+\midrule
+AdaCLIP     & order statistic  & \textbf{5.7} & \textbf{19.3} & \textbf{69.9} & 56.2 \\
+            & $\mu + z\sigma$   & 9.9 & 30.6 & 44.4 & 63.1 \\
+            & $q_{0.95}$       & 10.2 & 33.3 & 44.9 & 64.5 \\
+\midrule
+AA-CLIP     & order statistic  & \textbf{6.5} & \textbf{30.0} & \textbf{61.6} & 59.1 \\
+            & $\mu + z\sigma$   & 9.3 & 34.1 & 50.0 & 64.0 \\
+            & $q_{0.95}$       & 11.2 & 35.9 & 42.1 & 65.7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Effect of calibration size and finite-sample uncertainty}
+\label{sec:budget}
+
+\textbf{The feasibility condition binds in practice.}
+Condition~\eqref{eq:feasible} has a directly measurable consequence. At
+$K = 5$ and $K = 10$ the rule degenerates to $\max_i q_i$ and the achieved FPR
+tracks $1/(K+1)$ rather than $\alpha$ on all four detectors:
+$15.5$--$18.3\%$ where $1/(K+1) = 16.7\%$, and $8.8$--$10.8\%$ where
+$1/(K+1) = 9.1\%$. The order-statistic index is then set by $K$, not by the
+requested $\alpha$; for the same reason $\alpha = 1\%$, $2.5\%$ and $5\%$ give
+the same threshold at $K = 20$, and only $\alpha = 10\%$ differs.
+
+\textbf{More calibration data reduces threshold variance.} In aggregate,
+compliance rises sharply up to $K = 20$ (from $34.0$--$40.0\%$ at $K = 5$ to
+$61.0$--$74.5\%$), then flattens or declines slightly ($58.0$--$69.5\%$ at
+$K = 80$). The rise is the variance reduction of an order statistic estimated
+from $K$ samples, the same mechanism measured directly in
+Section~\ref{sec:main}. The flattening is not evidence that reliability
+saturates: at $\epsilon = 0.02$ and a median of 30 evaluation normals the
+tolerance is comparable to $1/n$, so compliance cannot be resolved much
+further.
+
+\textbf{The score-shift stratification does not separate shift from noise.} A
+retrospective diagnostic, not part of calibration, groups each class by how
+often its normal evaluation images exceed the calibration quantile
+$q_{1-\alpha}$, whose nominal level is $\alpha$: \emph{conservative} (rate
+$\le \alpha$), \emph{mild} ($\alpha <$ rate $< 3\alpha$) and \emph{severe}
+(rate $\ge 3\alpha$). Compliance rises with $K$ for the conservative group and
+falls for the severe group, which invites reading the $K$-dependence as
+calibration-to-deployment mismatch. It cannot be read that way: the grouping
+variable and the compliance it is compared against come from the same finite set
+of normal evaluation images, so a class whose evaluation normals happen to sit
+high receives a high exceedance rate by construction and keeps a high FPR as its
+threshold converges to the pool quantile. The exchangeable null of
+Section~\ref{sec:main}, extended to $K = 80$, accordingly reproduces both the
+group counts and the compliance trend, with a Spearman correlation between
+deviation magnitude and $\Delta$compliance of $-0.385$ against the observed
+$-0.477$, at the 12th percentile of the null. We therefore treat the
+stratification as descriptive only and not as evidence of mismatch, and assign
+no cause to the residual between-class component that a variance-scale
+decomposition leaves on two of the four detectors; Section~\ref{sec:ad2} is
+where a cause is controlled. F1 is read with FPR throughout: the severe group of
+AnomalyCLIP reaches F1 $= 89.8$ at $\FPR = 14.1\%$ and the conservative group of
+WinCLIP F1 $= 28.5$ at $\FPR = 2.4\%$, which F1 alone would order the other
+way.
+
+%% ---------------------------------------------------------------------
+%% Compliance versus K by score-shift group (figs/fig3b_variance_vs_bias.pdf)
+%% is parked, not deleted. Its caption asserted the variance-versus-bias
+%% reading of the stratification, and the exchangeable null reproduces the same
+%% pattern, so the figure as drawn would assert more than the data support. A
+%% version overlaying the null band on all five values of K would be publishable
+%% and is the natural second pass; it needs null curves at K = 5, 10, 20, 40, 80
+%% rather than only the two endpoints simulated so far. The group levels it
+%% displayed are quoted in the text above.
+%% ---------------------------------------------------------------------
+
+\subsection{Reliability under controlled image-space shift}
+\label{sec:ad2}
+
+MVTec AD 2 \cite{hecklerkram2026mvtecad2} allows a verification that
+Section~\ref{sec:budget} cannot provide, because the shift is controlled and
+its cause is known. The \texttt{validation} split, the only calibration set the
+protocol allows, contains only the \texttt{regular} lighting condition, while
+\texttt{test\_public} contains the same 8 classes under other lighting
+conditions encoded in the filename. Six of the seven encoded conditions are
+analyzed; \texttt{shift\_4} is excluded because it appears in one class with
+five normal images, below the minimum-sample rule fixed before results were
+inspected. All four detectors run frozen, and for AdaCLIP we use the
+VisA+ClinicDB weights, which have not seen MVTec. Condition~\eqref{eq:feasible}
+also binds: \texttt{sheet\_metal} has 19 validation images, so $K = 19$ is the
+only value at which every class can target a 5\% budget, and all results below
+use it.
+
+\textbf{Two detectors fall outside the finite-sample null.} Pooling the six
+retained conditions, macro FPR over the 8 classes is $12.5\%$ (AdaCLIP),
+$7.2\%$ (WinCLIP), $6.3\%$ (AA-CLIP) and $2.5\%$ (AnomalyCLIP), with compliance
+$54.6\%$, $66.0\%$, $69.6\%$ and $85.1\%$; the exceedance rate over the
+calibration quantile reaches 45\% against a nominal 5\%. The exchangeable null,
+rebuilt with this geometry ($K = 19$, pools of 19 to 48 images, 4 to 12 normal
+evaluation images per class and condition), gives macro FPR $4.8\%$ (95\%
+interval $2.4$ to $8.6$) and compliance $70.9\%$ (95\% interval $56$ to $85$).
+AdaCLIP lies outside that envelope on the anti-conservative side (macro FPR
+above its $97.5$th percentile, compliance below its $2.5$th) and AnomalyCLIP
+lies outside it on the conservative side, while WinCLIP and AA-CLIP fall inside.
+This is the clearest evidence in the study of a deviation that a finite
+calibration set alone does not explain, and the two detectors deviate in
+opposite directions, so it is detector-specific rather than a property of the
+protocol. Per-cell sample sizes are smaller here than on the primary datasets,
+not larger, so what places AdaCLIP outside the null is the magnitude of the
+deviation, not a larger sample.
+
+\textbf{Score shift and operating-point shift.} The two need not coincide, so
+we measure them separately. MVTec AD 2 photographs the same physical sample
+under every condition, so a paired comparison controls for between-sample as
+well as between-class variation; effect sizes are in units of the class's own
+normal-score IQR, since a percentage is not comparable across detectors when
+one emits negative logits.
+
+Lighting produces measurable score shifts on one detector. Over 20 comparisons
+(5 conditions $\times$ 4 detectors, Bonferroni threshold $p < 0.0025$), two
+cross it, both on AdaCLIP and both monotone in brightness:
+\texttt{overexposed} at $+0.056$ IQR ($p = 1.1 \times 10^{-4}$) and
+\texttt{underexposed} at $-0.065$ IQR ($p = 9.4 \times 10^{-5}$), with
+$n = 59$--$64$ pairs each.
+
+No corresponding shift is detected at the operating point. All measured effects
+are below $0.13$ IQR, small relative to between-class score variation. With
+class as a blocking variable, an image-level logistic model of the exceedance
+rate detects no condition effect ($p = 0.76$--$0.95$ per detector, $p = 0.91$
+pooled), and FPR drift against the \texttt{regular} reference stays within
+$\pm 2.7$ points across all five out-of-condition settings. We do not read
+$p > 0.05$ as evidence that no effect exists, and we do not attribute the
+AdaCLIP deviation reported above to lighting. A controlled shift in image space
+can therefore move the score without materially moving the operating point,
+which supports evaluating operational robustness in the score space the
+threshold acts on. For context on the low F1 values here, image-level AUROC on
+MVTec AD 2 is $52.3$--$55.2\%$ for all four detectors.
+
+%% =====================================================================
+\section{Discussion and Limitations}
+%% =====================================================================
+
+\CZ{} tracks the false-positive budget on average but does not provide
+deterministic per-class FPR control on every calibration draw, so in deployment
+a budget should be paired with in-situ FPR monitoring rather than assumed to
+have been met. A finite
+calibration size is a substantial source of operating-point variability, so a
+reported budget should be read together with $K$. Persistent deviation beyond
+the finite-sample baseline is observed in selected detector and domain
+settings, most clearly for AdaCLIP on MVTec AD 2, and shift-aware calibration
+is a natural extension beyond the scope of this study. We do not read the
+residual between-class component of Section~\ref{sec:budget} as distribution
+mismatch, since that decomposition identifies no cause; only a controlled
+comparison of the kind Section~\ref{sec:ad2} provides can. The diagnostics are
+also limited: failure to detect a score shift does not establish
+exchangeability, and many classes have only 20 to 30 normal evaluation
+images.
+Compliance is an empirical diagnostic rather than a conformal guarantee, since
+the tolerance $\epsilon$ is fixed in advance and does not follow from conformal
+theory.
+
+The present study does not evaluate deployable pixel-level thresholding or
+segmentation decisions; the scope is image-level throughout. The evaluation
+spans several CLIP adaptation mechanisms but does not establish generality
+across all anomaly-detection families. The medical results require a further
+caveat. In our audit of the released BMAD splits \cite{bao2024bmad},
+subject-level disjointness is verifiable for Brain MRI, where none of the 424
+patients recur in the test split, but it cannot be established from the
+released identifiers for Liver and Retina. The Liver training images
+additionally carry a normalization step that the test images do not, so its
+calibration pool differs from its evaluation set in preprocessing as well as in
+sampling. These are properties of the data release rather than of our protocol,
+and no medical class falls into the severe shift group for any detector, but
+the medical results should be read accordingly.
+
+%% =====================================================================
+\section{Conclusion}
+%% =====================================================================
+
+This study addressed the problem of selecting a deployable operating point for
+frozen zero-shot anomaly detectors when only normal target-class images are
+available. We proposed \CZ{}, which combines a top-tail operational score with
+a normal-only, class-specific order-statistic threshold adopted from conformal
+prediction, without retraining the detector. Across four detectors and 27
+classes, \CZ{} tracked the budget more closely than parametric and plug-in
+rules calibrated from the same images, with macro FPR of 5.1--6.5\% against a
+5\% budget where a Gaussian rule reached 8.8--9.9\%. Class-wise variation was
+substantial, but an exchangeable finite-sample null reproduced much of it, and
+the controlled MVTec AD 2 setting identified detector-specific deviations
+beyond that baseline. Reliability remains limited by threshold uncertainty from
+small calibration sets, and deviations that persist beyond the finite-sample
+baseline motivate shift-aware or adaptive calibration under changing operating
+conditions. These findings provide a practical reference for deploying
+zero-shot anomaly detectors under explicit false-alarm requirements and for
+studying reliable calibration in future anomaly-detection systems.
+
+%% =====================================================================
+\begin{thebibliography}{00}
+
+\bibitem{bergmann2019mvtec}
+P.~Bergmann, M.~Fauser, D.~Sattlegger, and C.~Steger, ``MVTec AD --- A
+comprehensive real-world dataset for unsupervised anomaly detection,'' in
+\emph{Proc. IEEE/CVF Conf. Computer Vision and Pattern Recognition (CVPR)},
+2019, pp.~9592--9600, doi:~10.1109/CVPR.2019.00982.
+
+\bibitem{zou2022visa}
+Y.~Zou, J.~Jeong, L.~Pemula, D.~Zhang, and O.~Dabeer, ``SPot-the-difference
+self-supervised pre-training for anomaly detection and segmentation,'' in
+\emph{Proc. European Conf. Computer Vision (ECCV)}, 2022, pp.~392--408,
+doi:~10.1007/978-3-031-20056-4\_23.
+
+\bibitem{bao2024bmad}
+J.~Bao, H.~Sun, H.~Deng, Y.~He, Z.~Zhang, and X.~Li, ``BMAD: Benchmarks for
+medical anomaly detection,'' in \emph{Proc. IEEE/CVF Conf. Computer Vision and
+Pattern Recognition Workshops (CVPRW)}, 2024, pp.~4042--4053,
+doi:~10.1109/CVPRW63382.2024.00408.
+
+\bibitem{huang2024mvfa}
+C.~Huang, A.~Jiang, J.~Feng, Y.~Zhang, X.~Wang, and Y.~Wang, ``Adapting
+visual-language models for generalizable anomaly detection in medical
+images,'' in \emph{Proc. IEEE/CVF Conf. Computer Vision and Pattern
+Recognition (CVPR)}, 2024, pp.~11375--11385,
+doi:~10.1109/CVPR52733.2024.01081.
+
+\bibitem{radford2021clip}
+A.~Radford \emph{et al.}, ``Learning transferable visual models from natural
+language supervision,'' in \emph{Proc. Int. Conf. Machine Learning (ICML)},
+2021, pp.~8748--8763.
+
+\bibitem{jeong2023winclip}
+J.~Jeong, Y.~Zou, T.~Kim, D.~Zhang, A.~Ravichandran, and O.~Dabeer, ``WinCLIP:
+Zero-/few-shot anomaly classification and segmentation,'' in \emph{Proc.
+IEEE/CVF Conf. Computer Vision and Pattern Recognition (CVPR)}, 2023,
+pp.~19606--19616, doi:~10.1109/CVPR52729.2023.01878.
+
+\bibitem{zhou2024anomalyclip}
+Q.~Zhou, G.~Pang, Y.~Tian, S.~He, and J.~Chen, ``AnomalyCLIP: Object-agnostic
+prompt learning for zero-shot anomaly detection,'' in \emph{Proc. Int. Conf.
+Learning Representations (ICLR)}, 2024.
+
+\bibitem{cao2024adaclip}
+Y.~Cao, J.~Zhang, L.~Frittoli, Y.~Cheng, W.~Shen, and G.~Boracchi, ``AdaCLIP:
+Adapting CLIP with hybrid learnable prompts for zero-shot anomaly detection,''
+in \emph{Proc. European Conf. Computer Vision (ECCV)}, 2024, pp.~55--72,
+doi:~10.1007/978-3-031-72761-0\_4.
+
+\bibitem{ma2025aaclip}
+W.~Ma \emph{et al.}, ``AA-CLIP: Enhancing zero-shot anomaly detection via
+anomaly-aware CLIP,'' in \emph{Proc. IEEE/CVF Conf. Computer Vision and
+Pattern Recognition (CVPR)}, 2025, pp.~4744--4754,
+doi:~10.1109/CVPR52734.2025.00447.
+
+\bibitem{gu2024filo}
+Z.~Gu \emph{et al.}, ``FiLo: Zero-shot anomaly detection by fine-grained
+description and high-quality localization,'' in \emph{Proc. 32nd ACM Int.
+Conf. Multimedia (MM)}, 2024, pp.~2041--2049,
+doi:~10.1145/3664647.3680685.
+
+\bibitem{qu2025bayespfl}
+Z.~Qu \emph{et al.}, ``Bayesian prompt flow learning for zero-shot anomaly
+detection,'' in \emph{Proc. IEEE/CVF Conf. Computer Vision and Pattern
+Recognition (CVPR)}, 2025, pp.~30398--30408,
+doi:~10.1109/CVPR52734.2025.02830.
+
+\bibitem{gao2026adaptclip}
+B.-B.~Gao \emph{et al.}, ``AdaptCLIP: Adapting CLIP for universal visual
+anomaly detection,'' in \emph{Proc. AAAI Conf. Artificial Intelligence},
+vol.~40, no.~6, 2026, pp.~4095--4103, doi:~10.1609/aaai.v40i6.42404.
+
+\bibitem{fang2025afclip}
+Q.~Fang, W.~Lv, and Q.~Su, ``AF-CLIP: Zero-shot anomaly detection via
+anomaly-focused CLIP adaptation,'' in \emph{Proc. 33rd ACM Int. Conf.
+Multimedia (MM)}, 2025, pp.~4846--4855, doi:~10.1145/3746027.3755635.
+
+\bibitem{guo2017calibration}
+C.~Guo, G.~Pleiss, Y.~Sun, and K.~Q.~Weinberger, ``On calibration of modern
+neural networks,'' in \emph{Proc. Int. Conf. Machine Learning (ICML)}, 2017,
+pp.~1321--1330.
+
+\bibitem{naeini2015ece}
+M.~P.~Naeini, G.~F.~Cooper, and M.~Hauskrecht, ``Obtaining well calibrated
+probabilities using Bayesian binning,'' in \emph{Proc. AAAI Conf. Artificial
+Intelligence}, 2015, pp.~2901--2907, doi:~10.1609/aaai.v29i1.9602.
+
+\bibitem{otsu1979threshold}
+N.~Otsu, ``A threshold selection method from gray-level histograms,''
+\emph{IEEE Trans. Systems, Man, and Cybernetics}, vol.~9, no.~1, pp.~62--66,
+1979, doi:~10.1109/TSMC.1979.4310076.
+
+\bibitem{coles2001extreme}
+S.~Coles, \emph{An Introduction to Statistical Modeling of Extreme Values}.
+London, U.K.: Springer, 2001, doi:~10.1007/978-1-4471-3675-0.
+
+\bibitem{vovk2005conformal}
+V.~Vovk, A.~Gammerman, and G.~Shafer, \emph{Algorithmic Learning in a Random
+World}. New York, NY, USA: Springer, 2005, doi:~10.1007/b106715.
+
+\bibitem{angelopoulos2023conformal}
+A.~N.~Angelopoulos and S.~Bates, ``Conformal prediction: A gentle
+introduction,'' \emph{Foundations and Trends in Machine Learning}, vol.~16,
+no.~4, pp.~494--591, 2023, doi:~10.1561/2200000101.
+
+\bibitem{yuan2026conformal}
+S.~Yuan, J.~Li, C.~Wang, and X.~Zhang, ``Conformal machine learning for
+reliable anomaly detection in industrial cyber-physical systems,''
+\emph{Reliability Engineering \& System Safety}, vol.~274, Art.~no.~112417,
+2026, doi:~10.1016/j.ress.2026.112417.
+
+\bibitem{estievenart2025riskbased}
+Y.~Estievenart, S.~Patra, and S.~Ben~Taieb, ``Risk-based thresholding for
+reliable anomaly detection in concentrated solar power plants,'' in
+\emph{Proc. European Conf. Machine Learning and Principles and Practice of
+Knowledge Discovery in Databases (ECML PKDD)}, 2025, pp.~111--128,
+doi:~10.1007/978-3-032-06129-4\_7.
+
+
+
+\bibitem{jezek2021mpdd}
+S.~Jezek, M.~Jonak, R.~Burget, P.~Dvorak, and M.~Skotak, ``Deep learning-based
+defect detection of metal parts: Evaluating current methods in complex
+conditions,'' in \emph{Proc. 13th Int. Congr. Ultra Modern Telecommunications
+and Control Systems and Workshops (ICUMT)}, 2021, pp.~66--71,
+doi:~10.1109/ICUMT54235.2021.9631567.
+
+\bibitem{mishra2021vtadl}
+P.~Mishra, R.~Verk, D.~Fornasier, C.~Piciarelli, and G.~L.~Foresti, ``VT-ADL:
+A vision transformer network for image anomaly detection and localization,''
+in \emph{Proc. IEEE Int. Symp. Industrial Electronics (ISIE)}, 2021,
+pp.~1--6, doi:~10.1109/ISIE45552.2021.9576231.
+
+\bibitem{hecklerkram2026mvtecad2}
+L.~Heckler-Kram, J.-H.~Neudeck, U.~Scheler, R.~K\"onig, and C.~Steger, ``The
+MVTec AD 2 dataset: Advanced scenarios for unsupervised anomaly detection,''
+\emph{International Journal of Computer Vision}, vol.~134, Art.~no.~175, 2026,
+doi:~10.1007/s11263-026-02743-0.
+
+\end{thebibliography}
+
+\end{document}

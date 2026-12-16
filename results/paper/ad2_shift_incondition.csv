@@ -1,0 +1,9 @@
+detector,in_condition,K,macro_FPR,worst_FPR,compliance,recall,f1
+aaclip,False,19,6.7,40.0,68.3,23.1,33.1
+aaclip,True,19,5.4,27.0,71.9,18.9,27.7
+adaclip,False,19,12.0,47.3,55.4,16.8,25.1
+adaclip,True,19,13.3,45.2,56.2,15.8,24.4
+anomalyclip,False,19,2.6,24.3,83.7,16.2,24.3
+anomalyclip,True,19,1.8,13.1,92.2,15.7,23.5
+winclip,False,19,7.1,40.2,67.6,10.7,17.0
+winclip,True,19,7.0,29.3,60.9,11.5,18.4

@@ -1,0 +1,8 @@
+condition,n_normal,n_anomaly,n_classes,retained
+overexposed,64,120,8,True
+regular,64,120,8,True
+shift_1,64,120,8,True
+underexposed,64,120,8,True
+shift_2,59,105,7,True
+shift_3,59,105,7,True
+shift_4,5,15,1,False
