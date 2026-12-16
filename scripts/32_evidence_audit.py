@@ -42,8 +42,8 @@ import pandas as pd
 from scipy import stats
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
-from lib.config import load_config
-from lib.operational import COMPLIANCE_EPS
+from calzsad.config import load_config
+from calzsad.evaluation import (COMPLIANCE_EPS)
 
 MODELS = ['winclip', 'anomalyclip', 'adaclip', 'aaclip']
 ALPHA = 0.05
