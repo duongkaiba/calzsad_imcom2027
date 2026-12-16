@@ -37,7 +37,7 @@ CALZSAD_DIR = os.path.abspath(os.path.join(SCRIPT_DIR, '..'))
 
 # ── CalZSAD config (load before touching AdaCLIP) ──
 sys.path.insert(0, CALZSAD_DIR)
-from lib.config import load_config
+from calzsad.config import load_config
 
 cfg = load_config()
 ADACLIP_DIR = cfg['adaclip_repo']
@@ -140,7 +140,7 @@ DATASET_DUMP_NAMES = {
 
 def ensure_medical_meta():
     """Generate meta.json for medical datasets if missing."""
-    from lib.medical_meta import generate_meta_json as gen_medical
+    from calzsad.metadata import generate_meta_json as gen_medical
     for key, info in MEDICAL_DATASETS.items():
         root = os.path.join(DATA_ROOT, cfg['dataset_paths'].get(key.capitalize(), info['sub']))
         meta = os.path.join(root, 'meta.json')
