@@ -1,0 +1,27 @@
+[
+  {
+    "name": "AA-CLIP",
+    "revision_status": "not recorded: snapshot is not an independent Git checkout"
+  },
+  {
+    "name": "AdaCLIP",
+    "revision_status": "observed local checkout; dirty state must be checked against patches",
+    "revision": "b762ac40c3f33c77e7e513e48cb436f059d456da",
+    "remote": "https://github.com/caoyunkang/AdaCLIP.git",
+    "dirty": true
+  },
+  {
+    "name": "AnomalyCLIP",
+    "revision_status": "observed local checkout; dirty state must be checked against patches",
+    "revision": "3911738c0867544f545a076ad78f3f11d9ecbfdf",
+    "remote": "https://github.com/zqhang/AnomalyCLIP.git",
+    "dirty": true
+  },
+  {
+    "name": "WinCLIP",
+    "revision_status": "observed local checkout; dirty state must be checked against patches",
+    "revision": "a2ee822d77d01fb7beaed54314e61fe34d5027a4",
+    "remote": "https://github.com/caoyunkang/WinClip.git",
+    "dirty": false
+  }
+]
