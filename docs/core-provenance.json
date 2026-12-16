@@ -1,11 +1,5 @@
 {
   "source_commit": "19f9cf28701d70a1368fb294e014615c4b7bbf34",
-  "unchanged_core_sha256": {
-    "lib/data.py": "044f70b1912e06872a9877a5fad50df9cd40c3d2da9b886db149bac4a93c5a8c",
-    "lib/medical_meta.py": "e9f29c2692dbcaf12550bb133b590363ee22d06f022c2f3661a644f392012997",
-    "lib/metrics.py": "a4beda41b8fe7357f922b70a56893d813c2cc6481f982a862a16190e14ab2df5",
-    "lib/operational.py": "e962aae179d4232b5cf6e5e566578f84225689e9a42d9033211b70356b8cd0d1"
-  },
   "excluded_prototypes": [
     "lib/calibration.py",
     "scripts/05_calzsad.py",
@@ -13,5 +7,38 @@
     "scripts/10_calzsad_v3_hybrid.py",
     "scripts/13_calzsad_v4.py"
   ],
-  "notes": "Excluded prototypes remain intact in the research repository. Only paths and release verification entry points are adapted."
+  "notes": "Original research files and hashes are retained as provenance. The named-package refactor preserves all 17 operational function ASTs; data, metrics and metadata source bytes are unchanged. Paths, imports and module organization are adapted.",
+  "research_source_sha256": {
+    "lib/data.py": "044f70b1912e06872a9877a5fad50df9cd40c3d2da9b886db149bac4a93c5a8c",
+    "lib/medical_meta.py": "e9f29c2692dbcaf12550bb133b590363ee22d06f022c2f3661a644f392012997",
+    "lib/metrics.py": "a4beda41b8fe7357f922b70a56893d813c2cc6481f982a862a16190e14ab2df5",
+    "lib/operational.py": "e962aae179d4232b5cf6e5e566578f84225689e9a42d9033211b70356b8cd0d1"
+  },
+  "release_modules_sha256": {
+    "calzsad/__init__.py": "108aee920ba9721e1462e57d112f0f9e7f4b06b6f5d2b75660d8861f588a199a",
+    "calzsad/config.py": "f02355a1c57db19ce388b87edc8af7a3863a69500197ee1d959ca38b4ddf9c2e",
+    "calzsad/data.py": "044f70b1912e06872a9877a5fad50df9cd40c3d2da9b886db149bac4a93c5a8c",
+    "calzsad/evaluation.py": "7945efb4950e81ca2c9cc6417ad84794752565f0dc91945a469cbf0ce4b7eb5e",
+    "calzsad/metadata.py": "e9f29c2692dbcaf12550bb133b590363ee22d06f022c2f3661a644f392012997",
+    "calzsad/method.py": "7252351286a126331509dccea81d029c01cc91e4063cbf6b5d9a1589ff7b9357",
+    "calzsad/metrics.py": "a4beda41b8fe7357f922b70a56893d813c2cc6481f982a862a16190e14ab2df5"
+  },
+  "module_mapping": {
+    "lib/operational.py": [
+      "calzsad/method.py",
+      "calzsad/evaluation.py"
+    ],
+    "lib/medical_meta.py": [
+      "calzsad/metadata.py"
+    ],
+    "lib/data.py": [
+      "calzsad/data.py"
+    ],
+    "lib/metrics.py": [
+      "calzsad/metrics.py"
+    ],
+    "lib/config.py": [
+      "calzsad/config.py"
+    ]
+  }
 }

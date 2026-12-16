@@ -8,7 +8,7 @@ complete image-to-paper experiment has been rerun.
 
 | Check | Result |
 |---|---|
-| Scientific core preservation | `operational.py`, `metrics.py`, `data.py`, `medical_meta.py` are byte-identical to the research files; hashes in `core-provenance.json` |
+| Scientific core preservation | All 17 original operational functions retain identical ASTs after splitting into `calzsad/method.py` and `calzsad/evaluation.py`; data, metrics and metadata files remain byte-identical to their research sources. Provenance is recorded in `core-provenance.json` |
 | Reference evidence integrity | All 114 artifact checksums in `paper-evidence.sha256` matched |
 | Camera-ready numerical verification | 240 comparisons, 0 mismatches, including reference-table sanity checks and the covered LaTeX values |
 | Independent checkout | A separate local clone passed the verifier and all 10 tests using the newly installed minimal environment |
@@ -37,7 +37,7 @@ in this regression.
 - Make camera-ready verification independent of the old workspace layout and
   reject required evidence files that are missing.
 - Preserve the scientific calculations, constants, score readout, random-draw
-  rules, threshold conventions and metrics in the original core files.
+  rules, threshold conventions and metrics from the original core files.
 
 The original research directory was not reorganized or modified. Early
 Platt/EVT and versioned experimental pipelines remain there and were not copied
@@ -67,3 +67,12 @@ separate written agreement. It is not a standard open-source license. Its
 terms apply only to original CAL-ZSAD contributions; upstream components and
 paper rights are retained separately. The custom wording has not received
 independent legal review and does not guarantee enforceability in every setting.
+
+## Named-package refactor
+
+The former `lib/` package is replaced by `calzsad/`. Deployable functions are
+in `method.py`; experiment-only sampling and label-based references are in
+`evaluation.py`. Every script imports the appropriate module directly.
+Historical source hashes remain recorded with their original paths; current
+module hashes and the mapping are recorded separately. The paper CSVs, figure
+assets, detector settings and numerical reference values are not changed.
