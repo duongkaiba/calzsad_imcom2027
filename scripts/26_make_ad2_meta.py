@@ -213,6 +213,7 @@ def main():
         print(' ', wm(os.path.join(base, 'meta.json'), test_entries))
 
     rd = cfg['results_dir']
+    os.makedirs(rd, exist_ok=True)
     ip = os.path.join(rd, 'ad2_condition_index.json')
     with open(ip, 'w') as f:
         json.dump(cond_index, f)
