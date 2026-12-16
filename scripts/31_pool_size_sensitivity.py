@@ -33,13 +33,11 @@ import pandas as pd
 from scipy import stats
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
-from lib.config import load_config
-from lib.data import list_datasets, unique_datasets, load_classes
-from lib.metrics import has_both
-from lib.operational import (
-    tail_image_score, conformal_threshold, operating_point, draw_calibration,
-    COMPLIANCE_EPS,
-)
+from calzsad.config import load_config
+from calzsad.data import list_datasets, unique_datasets, load_classes
+from calzsad.metrics import has_both
+from calzsad.method import (tail_image_score, conformal_threshold)
+from calzsad.evaluation import (operating_point, draw_calibration, COMPLIANCE_EPS)
 
 ALPHA = 0.05
 SEVERE_MULT = 3.0
