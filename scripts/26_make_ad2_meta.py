@@ -52,7 +52,7 @@ import glob
 import argparse
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
-from lib.config import load_config, resolve_dataset_path
+from calzsad.config import load_config, resolve_dataset_path
 
 AACLIP_META = os.path.join(load_config()['aaclip_repo'], 'dataset', 'metadata')
 
