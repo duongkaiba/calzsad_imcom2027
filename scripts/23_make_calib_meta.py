@@ -175,6 +175,7 @@ def main():
         print('  none')
 
     import pandas as pd
+    os.makedirs(cfg['results_dir'], exist_ok=True)
     suffix = '' if args.name == 'calib-normal' else '_' + args.name.replace('-', '_')
     p = os.path.join(cfg['results_dir'],
                      'calibration_pool_audit%s.csv' % suffix)
