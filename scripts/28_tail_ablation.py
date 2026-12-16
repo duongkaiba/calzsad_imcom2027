@@ -32,13 +32,11 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
-from lib.config import load_config
-from lib.data import list_datasets, unique_datasets, load_classes
-from lib.metrics import has_both
-from lib.operational import (
-    conformal_threshold, operating_point, recall_ceiling, tail_image_score,
-    COMPLIANCE_EPS, draw_calibration,
-)
+from calzsad.config import load_config
+from calzsad.data import list_datasets, unique_datasets, load_classes
+from calzsad.metrics import has_both
+from calzsad.method import (conformal_threshold, tail_image_score)
+from calzsad.evaluation import (operating_point, recall_ceiling, COMPLIANCE_EPS, draw_calibration)
 
 KINDS = ['orig', 'mean', 'max', 'q99', 'top1pct']
 
