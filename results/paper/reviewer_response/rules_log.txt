@@ -1,0 +1,98 @@
+== winclip
+  done BTAD
+  done Brain
+  !! no calibration dumps for Colon_Kvasir
+  !! no calibration dumps for Colon_clinicDB
+  !! no calibration dumps for Colon_colonDB
+  !! no calibration dumps for Colon_cvc300
+  done Liver
+  done MPDD
+  done MVTec
+  done Retina
+  POT degenerate fits: 0 / 216 draws
+== anomalyclip
+  done BTAD
+  done Brain
+  !! no calibration dumps for Colon_Kvasir
+  !! no calibration dumps for Colon_clinicDB
+  !! no calibration dumps for Colon_colonDB
+  !! no calibration dumps for Colon_cvc300
+  done Liver
+  done MPDD
+  done MVTec
+  done Retina
+  POT degenerate fits: 0 / 216 draws
+== adaclip
+  done BTAD
+  done Brain
+  done Liver
+  done MPDD
+  done MVTec
+  done Retina
+  POT degenerate fits: 0 / 216 draws
+== aaclip
+  done BTAD
+  done Brain
+  !! no calibration dumps for Colon_Kvasir
+  !! no calibration dumps for Colon_clinicDB
+  !! no calibration dumps for Colon_colonDB
+  !! no calibration dumps for Colon_cvc300
+  done Liver
+  done MPDD
+  done MVTec
+  done Retina
+  POT degenerate fits: 0 / 216 draws
+
+===== threshold rules (K=20, alpha=5%, eps=.02) =====
+                       macro_fpr  worst_fpr  compliance  macro_recall  macro_f1
+model       rule                                                               
+winclip     conformal        5.3       32.1        70.4          23.5      31.2
+            gaussian         8.8       49.4        57.9          28.8      37.1
+            empirical       10.1       48.8        50.0          30.4      38.6
+            pot              7.4       42.7        62.0          27.2      35.2
+            otsu            22.9       69.2        37.0          33.5      43.3
+anomalyclip conformal        5.1       24.4        72.2          62.3      71.5
+            gaussian         8.9       35.6        49.5          68.5      76.2
+            empirical        9.8       33.5        47.2          69.1      76.3
+            pot              7.7       32.2        58.8          66.5      74.6
+            otsu             4.4       29.8        74.1          60.5      70.9
+adaclip     conformal        5.7       19.3        69.9          56.2      65.0
+            gaussian         9.9       30.6        44.4          63.1      70.3
+            empirical       10.2       33.3        44.9          64.5      71.4
+            pot              8.6       30.2        51.9          61.6      69.3
+            otsu             4.8       36.4        81.5          31.9      43.1
+aaclip      conformal        6.5       30.0        61.6          59.1      66.5
+            gaussian         9.3       34.1        50.0          64.0      70.2
+            empirical       11.2       35.9        42.1          65.7      71.4
+            pot              9.0       32.1        50.9          62.9      69.3
+            otsu            11.4       56.7        74.1          60.4      70.0
+
+===== top-tail ratio sweep (conformal rule) =====
+                   macro_fpr  worst_fpr  compliance  macro_recall  macro_f1  recall_ceiling
+model       ratio                                                                          
+winclip     0.001        5.2       33.6        72.2          23.6      31.3            28.3
+            0.005        5.3       33.0        70.8          23.5      31.2            28.1
+            0.010        5.3       32.1        70.4          23.5      31.2            27.9
+            0.020        5.4       34.5        70.4          23.8      31.5            27.7
+            0.050        5.8       33.9        71.3          24.1      31.7            28.2
+            0.100        6.2       31.8        69.0          24.3      31.7            29.1
+anomalyclip 0.001        5.0       26.6        73.1          61.3      70.7            66.8
+            0.005        5.1       25.6        73.1          62.4      71.7            66.9
+            0.010        5.1       24.4        72.2          62.3      71.5            66.4
+            0.020        5.3       24.4        69.0          61.4      70.7            66.0
+            0.050        5.1       23.1        69.0          59.4      68.9            62.5
+            0.100        5.2       23.2        66.7          57.6      67.0            61.1
+adaclip     0.001        4.7       17.9        75.0          54.4      63.9            60.2
+            0.005        5.5       22.1        73.1          55.8      64.7            61.0
+            0.010        5.7       19.3        69.9          56.2      65.0            61.2
+            0.020        6.0       20.4        65.3          56.5      65.3            60.6
+            0.050        6.0       21.2        65.7          56.1      65.2            59.4
+            0.100        6.1       21.3        66.2          55.5      64.8            58.0
+aaclip      0.001        6.1       29.0        64.4          58.6      66.3            61.1
+            0.005        6.2       29.1        66.7          58.9      66.4            61.7
+            0.010        6.5       30.0        61.6          59.1      66.5            61.5
+            0.020        6.3       29.5        64.8          59.0      66.6            61.6
+            0.050        6.6       30.3        64.8          59.6      67.0            62.3
+            0.100        7.9       29.6        64.4          59.9      67.1            59.6
+
+wrote /home/duongn/deeplearning_AACLIP/calzsad_experiment/scripts/../results/reviewer_response

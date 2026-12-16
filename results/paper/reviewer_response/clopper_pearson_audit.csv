@@ -1,0 +1,9 @@
+detector,eps,n_draws,draws_point_violating,draws_significant,classes_any_point_violation,classes_majority_point_violation,classes_any_significant,classes_majority_significant
+winclip,0.02,216,64,17,20,6,8,1
+winclip,0.01,216,75,20,21,6,8,2
+anomalyclip,0.02,216,60,16,20,4,9,0
+anomalyclip,0.01,216,65,17,21,5,9,0
+adaclip,0.02,216,65,13,18,6,9,0
+adaclip,0.01,216,71,19,20,6,10,1
+aaclip,0.02,216,83,22,19,9,10,0
+aaclip,0.01,216,91,24,21,9,10,0

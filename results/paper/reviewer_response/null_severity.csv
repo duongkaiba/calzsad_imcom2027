@@ -1,0 +1,13 @@
+detector,group,observed,null_median,null_lo,null_hi,p_at_least_observed,p_at_most_observed
+winclip,conservative,18,15.0,10.0,20.0,0.156,0.919
+winclip,mild,7,11.0,6.0,16.0,0.964,0.082
+winclip,severe,2,1.0,0.0,3.0,0.285,0.918
+anomalyclip,conservative,15,15.0,10.0,20.0,0.555,0.611
+anomalyclip,mild,10,11.0,6.0,16.0,0.741,0.395
+anomalyclip,severe,2,1.0,0.0,3.0,0.285,0.919
+adaclip,conservative,12,15.0,10.0,19.024999999999977,0.917,0.166
+adaclip,mild,12,11.0,6.0,16.0,0.43,0.726
+adaclip,severe,3,1.0,0.0,3.0,0.085,0.987
+aaclip,conservative,12,15.0,10.0,20.0,0.907,0.164
+aaclip,mild,12,11.0,6.0,16.0,0.418,0.718
+aaclip,severe,3,1.0,0.0,3.0,0.061,0.984
