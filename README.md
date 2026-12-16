@@ -14,6 +14,21 @@ This repository contains the method, detector adapters, evaluation code, and
 reference evidence for the accepted camera-ready paper. It is a curated release;
 early research prototypes are not the method implemented here.
 
+## Method architecture
+
+The CAL-ZSAD method is implemented in **`lib/operational.py`**. It is a
+training-free calibration module, not a new neural network:
+
+```text
+Frozen detector maps -> tail image scores -> threshold from K normal scores
+Test image score >= class threshold -> anomaly decision
+```
+
+`tail_image_score` defines the readout; `conformal_threshold` selects the
+normal-only threshold and reports feasibility. `scripts/21_operational.py`
+orchestrates the evaluation. See [ARCHITECTURE.md](docs/ARCHITECTURE.md) for the
+data-flow diagram, function map, split boundaries and a minimal API example.
+
 ## Quick start: check the paper results on CPU
 
 Python 3.12 is the recorded research runtime. No dataset, GPU, detector checkout,
