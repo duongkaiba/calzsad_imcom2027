@@ -43,3 +43,53 @@ def conformal_threshold(ref, alpha):
     m_raw = int(np.ceil((K + 1) * (1.0 - alpha)))
     m = min(m_raw, K)
     return float(np.sort(ref)[m - 1]), bool(m_raw <= K)
+
+
+class CALZSAD:
+    """Normal-only operating-point calibrator for a frozen anomaly detector.
+
+    Thin stateful wrapper around `tail_image_score` and `conformal_threshold`.
+    No detector weights are updated and no anomaly labels are used.
+    """
+
+    def __init__(self, alpha=0.05, tail_ratio=TAIL_RATIO, strict=False):
+        self.alpha = float(alpha)
+        self.tail_ratio = float(tail_ratio)
+        self.strict = bool(strict)
+        self.threshold_ = None
+        self.feasible_ = None
+        self.n_calibration_ = None
+
+    def score(self, maps):
+        """Convert anomaly maps `[N, H, W]` into image-level tail scores."""
+        return tail_image_score(np.asarray(maps), ratio=self.tail_ratio)
+
+    def fit_scores(self, normal_scores):
+        """Calibrate the class threshold from 1D normal calibration scores."""
+        scores = np.asarray(normal_scores, dtype=float)
+        if scores.ndim != 1 or len(scores) == 0:
+            raise ValueError("normal_scores must be a non-empty 1D array")
+        threshold, feasible = conformal_threshold(scores, self.alpha)
+        if self.strict and not feasible:
+            raise ValueError(
+                f"alpha={self.alpha} is infeasible for K={len(scores)} "
+                f"(minimum feasible alpha is {min_feasible_alpha(len(scores)):.6g})"
+            )
+        self.threshold_ = threshold
+        self.feasible_ = feasible
+        self.n_calibration_ = int(len(scores))
+        return self
+
+    def fit(self, normal_maps):
+        """Calibrate the class threshold from normal anomaly maps `[K, H, W]`."""
+        return self.fit_scores(self.score(normal_maps))
+
+    def predict_scores(self, scores):
+        """Apply the calibrated threshold (`score >= threshold_`) to 1D scores."""
+        if self.threshold_ is None:
+            raise RuntimeError("CALZSAD must be fitted before calling predict")
+        return np.asarray(scores, dtype=float) >= self.threshold_
+
+    def predict(self, maps):
+        """Score test anomaly maps `[N, H, W]` and return boolean decisions."""
+        return self.predict_scores(self.score(maps))

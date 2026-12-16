@@ -1,6 +1,7 @@
 """Boundary checks for the paper's operating-point conventions (no datasets)."""
 import unittest
 import numpy as np
+from calzsad import CALZSAD
 from calzsad.method import (conformal_threshold, tail_image_score)
 from calzsad.evaluation import (operating_point, budget_oracle_threshold, draw_calibration, aggregate_classes)
 
@@ -41,6 +42,22 @@ class OperatingPointTests(unittest.TestCase):
         self.assertEqual(result['macro_fpr'], .5)
         self.assertAlmostEqual(result['pooled_fpr'], 10/11)
         self.assertEqual(result['compliance'], .5)
+
+    def test_calzsad_class_matches_functional_api_and_tie_rule(self):
+        normal_maps = np.arange(19, dtype=np.float32)[:, None, None] * np.ones((1, 2, 2), dtype=np.float32)
+        test_maps = np.array([17.0, 18.0, 19.0], dtype=np.float32)[:, None, None] * np.ones((1, 2, 2), dtype=np.float32)
+        cal = CALZSAD(alpha=0.05).fit(normal_maps)
+        ref_t, ref_ok = conformal_threshold(tail_image_score(normal_maps), 0.05)
+        self.assertEqual((cal.threshold_, cal.feasible_, cal.n_calibration_), (ref_t, ref_ok, 19))
+        np.testing.assert_array_equal(cal.predict(test_maps), [False, True, True])
+
+    def test_calzsad_infeasible_default_and_strict_mode(self):
+        with self.assertRaises(RuntimeError):
+            CALZSAD(alpha=0.05).predict_scores([1.0])
+        cal = CALZSAD(alpha=0.05).fit_scores(np.arange(18))
+        self.assertEqual((cal.threshold_, cal.feasible_, cal.n_calibration_), (17.0, False, 18))
+        with self.assertRaises(ValueError):
+            CALZSAD(alpha=0.05, strict=True).fit_scores(np.arange(18))
 
 
 if __name__ == '__main__':
