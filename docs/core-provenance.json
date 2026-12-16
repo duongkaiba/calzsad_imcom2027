@@ -1,0 +1,17 @@
+{
+  "source_commit": "19f9cf28701d70a1368fb294e014615c4b7bbf34",
+  "unchanged_core_sha256": {
+    "lib/data.py": "044f70b1912e06872a9877a5fad50df9cd40c3d2da9b886db149bac4a93c5a8c",
+    "lib/medical_meta.py": "e9f29c2692dbcaf12550bb133b590363ee22d06f022c2f3661a644f392012997",
+    "lib/metrics.py": "a4beda41b8fe7357f922b70a56893d813c2cc6481f982a862a16190e14ab2df5",
+    "lib/operational.py": "e962aae179d4232b5cf6e5e566578f84225689e9a42d9033211b70356b8cd0d1"
+  },
+  "excluded_prototypes": [
+    "lib/calibration.py",
+    "scripts/05_calzsad.py",
+    "scripts/08_calzsad_v2.py",
+    "scripts/10_calzsad_v3_hybrid.py",
+    "scripts/13_calzsad_v4.py"
+  ],
+  "notes": "Excluded prototypes remain intact in the research repository. Only paths and release verification entry points are adapted."
+}
