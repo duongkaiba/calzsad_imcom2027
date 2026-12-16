@@ -17,7 +17,7 @@ import yaml
 
 # --- Add parent to path for lib imports ---
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
-from lib.config import load_config
+from calzsad.config import load_config
 
 cfg = load_config()
 
