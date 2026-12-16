@@ -44,13 +44,10 @@ import pandas as pd
 from scipy import stats
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
-from lib.config import load_config
-from lib.data import load_classes
-from lib.operational import (
-    tail_image_score, conformal_threshold, operating_point,
-    budget_oracle_threshold, recall_ceiling, is_feasible, min_feasible_alpha,
-    COMPLIANCE_EPS, draw_calibration,
-)
+from calzsad.config import load_config
+from calzsad.data import load_classes
+from calzsad.method import (tail_image_score, conformal_threshold, is_feasible, min_feasible_alpha)
+from calzsad.evaluation import (operating_point, budget_oracle_threshold, recall_ceiling, COMPLIANCE_EPS, draw_calibration)
 
 DS = 'MVTecAD2'
 REFERENCE = 'regular'          # the condition the calibration pool was drawn from
