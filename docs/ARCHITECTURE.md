@@ -33,23 +33,36 @@ inference path.
 
 | Responsibility | Module and function |
 |---|---|
-| Convert detector maps into image scores | `lib/operational.py::tail_image_score` |
+| Convert detector maps into image scores | `calzsad/method.py::tail_image_score` |
 | Stable class-specific calibration sampling for experiments | `calibration_rng`, `draw_calibration` |
 | Threshold and finite-sample feasibility | `conformal_threshold`, `is_feasible`, `min_feasible_alpha` |
 | Evaluate a fixed threshold with the paper's tie convention | `operating_point` |
 | Class-level aggregation and compliance diagnostics | `aggregate_classes`, `compliance_at` |
 | Label-based comparison, not deployable calibration | `budget_oracle_threshold`, `realized_oracle_threshold`, `recall_ceiling` |
-| Load detector prediction dumps | `lib/data.py::load_classes` |
-| Ranking metrics reported as benchmark context | `lib/metrics.py` |
-| External paths and dataset locations | `lib/config.py` |
+| Load detector prediction dumps | `calzsad/data.py::load_classes` |
+| Ranking metrics reported as benchmark context | `calzsad/metrics.py` |
+| External paths and dataset locations | `calzsad/config.py` |
 | Metadata preparation for calibration images | `23_make_calib_meta.py`, `26_make_ad2_meta.py` |
 | Run evaluation over classes, K, alpha and calibration seeds | `scripts/21_operational.py::eval_class`, `run_config`, `main` |
 | Print operational summaries | `scripts/22_operational_report.py` |
 
-All method functions in the first six rows live in `lib/operational.py`.
-The scripts orchestrate experiments; they do not define a separate neural
-architecture. The scientific core is preserved byte-for-byte from the research
-snapshot, recorded in `core-provenance.json`.
+Score readout, threshold and feasibility live in **`calzsad/method.py`**.
+Sampling, operating-point metrics, class aggregation and label-based references
+live in **`calzsad/evaluation.py`**. The scripts orchestrate experiments rather
+than defining another architecture. The refactor preserves all 17 original
+function definitions, including their arguments, defaults and calculations.
+Source provenance and the module mapping are recorded in `core-provenance.json`.
+
+```text
+calzsad/
+    __init__.py       Public method API
+    method.py         Proposed CAL-ZSAD method
+    evaluation.py     Experimental sampling, metrics and oracle references
+    metrics.py        Image and pixel ranking metrics
+    data.py           Prediction dump loading
+    config.py         Portable paths
+    metadata.py       Medical-image metadata preparation
+```
 
 ## Score readout
 
@@ -76,8 +89,7 @@ paper point is K=20 and alpha=0.05; MVTec AD 2 uses K=19.
 ## Minimal use of the method
 
 ```python
-import numpy as np
-from lib.operational import tail_image_score, conformal_threshold
+from calzsad.method import tail_image_score, conformal_threshold
 
 # Inputs come from the same frozen detector and the same target class.
 # normal_maps: [K, H, W], all normal, separate from test images.
