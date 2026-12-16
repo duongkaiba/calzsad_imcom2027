@@ -1,0 +1,366 @@
+== Table 2: primary operating point (K=20, alpha=5%) ==
+T2 winclip macro_FPR                           paper=   5.3 artifact=   5.3 ok
+T2 winclip worst_FPR                           paper=  32.1 artifact=  32.1 ok
+T2 winclip compliance                          paper=  70.4 artifact=  70.4 ok
+T2 winclip macro_F1                            paper=  31.2 artifact=  31.2 ok
+T2 winclip budget_gap                          paper=   5.2 artifact=   5.2 ok
+T2 anomalyclip macro_FPR                       paper=   5.1 artifact=   5.1 ok
+T2 anomalyclip worst_FPR                       paper=  24.4 artifact=  24.4 ok
+T2 anomalyclip compliance                      paper=  72.2 artifact=  72.2 ok
+T2 anomalyclip macro_F1                        paper=  71.5 artifact=  71.5 ok
+T2 anomalyclip budget_gap                      paper=   3.8 artifact=   3.8 ok
+T2 adaclip macro_FPR                           paper=   5.7 artifact=   5.7 ok
+T2 adaclip worst_FPR                           paper=  19.3 artifact=  19.3 ok
+T2 adaclip compliance                          paper=  69.9 artifact=  69.9 ok
+T2 adaclip macro_F1                            paper=  65.0 artifact=  65.0 ok
+T2 adaclip budget_gap                          paper=   4.4 artifact=   4.4 ok
+T2 aaclip macro_FPR                            paper=   6.5 artifact=   6.5 ok
+T2 aaclip worst_FPR                            paper=  30.0 artifact=  30.0 ok
+T2 aaclip compliance                           paper=  61.6 artifact=  61.6 ok
+T2 aaclip macro_F1                             paper=  66.5 artifact=  66.5 ok
+T2 aaclip budget_gap                           paper=   2.8 artifact=   2.8 ok
+
+== Table 3: native readout vs anomaly-map tail ==
+T3 winclip F1 native                           paper=  31.4 artifact=  31.4 ok
+T3 winclip F1 tail                             paper=  31.2 artifact=  31.2 ok
+T3 winclip ceiling native                      paper=  28.4 artifact=  28.4 ok
+T3 winclip ceiling tail                        paper=  27.9 artifact=  27.9 ok
+T3 anomalyclip F1 native                       paper=  64.4 artifact=  64.4 ok
+T3 anomalyclip F1 tail                         paper=  71.5 artifact=  71.5 ok
+T3 anomalyclip ceiling native                  paper=  61.6 artifact=  61.6 ok
+T3 anomalyclip ceiling tail                    paper=  66.4 artifact=  66.4 ok
+T3 adaclip F1 native                           paper=  65.6 artifact=  65.6 ok
+T3 adaclip F1 tail                             paper=  65.0 artifact=  65.0 ok
+T3 adaclip ceiling native                      paper=  58.6 artifact=  58.6 ok
+T3 adaclip ceiling tail                        paper=  61.2 artifact=  61.2 ok
+T3 aaclip F1 native                            paper=  57.1 artifact=  57.1 ok
+T3 aaclip F1 tail                              paper=  66.5 artifact=  66.5 ok
+T3 aaclip ceiling native                       paper=  53.8 artifact=  53.8 ok
+T3 aaclip ceiling tail                         paper=  61.5 artifact=  61.5 ok
+
+== Table 4: readout ablation ==
+T4 winclip orig==max f1                        paper=  31.4 artifact=  31.4 ok
+T4 winclip orig==max fpr                       paper=   5.0 artifact=   5.0 ok
+T4 winclip orig==max recall                    paper=  23.6 artifact=  23.6 ok
+T4 winclip orig==max ceiling                   paper=  28.4 artifact=  28.4 ok
+T4 winclip orig==max compliance                paper=  77.8 artifact=  77.8 ok
+T4 anomalyclip top1pct ceiling                 paper=  66.4 artifact=  66.4 ok
+T4 adaclip top1pct ceiling                     paper=  61.2 artifact=  61.2 ok
+T4 aaclip top1pct ceiling                      paper=  61.5 artifact=  61.5 ok
+T4 winclip top1pct ceiling                     paper=  27.9 artifact=  27.9 ok
+
+== 9.1 / 9.2: finite-sample resolution and aggregate compliance ==
+9.1 winclip K=5 macro_FPR                      paper=  17.3 artifact=  17.3 ok
+9.1 winclip K=10 macro_FPR                     paper=   9.7 artifact=   9.7 ok
+9.1 winclip K=20 macro_FPR                     paper=   5.4 artifact=   5.4 ok
+9.1 winclip K=40 macro_FPR                     paper=   4.8 artifact=   4.8 ok
+9.1 winclip K=80 macro_FPR                     paper=   6.0 artifact=   6.0 ok
+9.2 winclip K=5 compliance                     paper=  34.0 artifact=  34.0 ok
+9.2 winclip K=10 compliance                    paper=  50.0 artifact=  50.0 ok
+9.2 winclip K=20 compliance                    paper=  70.5 artifact=  70.5 ok
+9.2 winclip K=40 compliance                    paper=  72.0 artifact=  72.0 ok
+9.2 winclip K=80 compliance                    paper=  69.5 artifact=  69.5 ok
+9.1 anomalyclip K=5 macro_FPR                  paper=  15.5 artifact=  15.5 ok
+9.1 anomalyclip K=10 macro_FPR                 paper=   9.8 artifact=   9.8 ok
+9.1 anomalyclip K=20 macro_FPR                 paper=   5.1 artifact=   5.1 ok
+9.1 anomalyclip K=40 macro_FPR                 paper=   6.2 artifact=   6.2 ok
+9.1 anomalyclip K=80 macro_FPR                 paper=   6.8 artifact=   6.8 ok
+9.2 anomalyclip K=5 compliance                 paper=  40.0 artifact=  40.0 ok
+9.2 anomalyclip K=10 compliance                paper=  55.5 artifact=  55.5 ok
+9.2 anomalyclip K=20 compliance                paper=  74.5 artifact=  74.5 ok
+9.2 anomalyclip K=40 compliance                paper=  68.0 artifact=  68.0 ok
+9.2 anomalyclip K=80 compliance                paper=  67.0 artifact=  67.0 ok
+9.1 adaclip K=5 macro_FPR                      paper=  16.3 artifact=  16.3 ok
+9.1 adaclip K=10 macro_FPR                     paper=   8.8 artifact=   8.8 ok
+9.1 adaclip K=20 macro_FPR                     paper=   5.6 artifact=   5.6 ok
+9.1 adaclip K=40 macro_FPR                     paper=   6.3 artifact=   6.3 ok
+9.1 adaclip K=80 macro_FPR                     paper=   6.0 artifact=   6.0 ok
+9.2 adaclip K=5 compliance                     paper=  36.5 artifact=  36.5 ok
+9.2 adaclip K=10 compliance                    paper=  57.5 artifact=  57.5 ok
+9.2 adaclip K=20 compliance                    paper=  70.0 artifact=  70.0 ok
+9.2 adaclip K=40 compliance                    paper=  64.5 artifact=  64.5 ok
+9.2 adaclip K=80 compliance                    paper=  66.5 artifact=  66.5 ok
+9.1 aaclip K=5 macro_FPR                       paper=  18.3 artifact=  18.3 ok
+9.1 aaclip K=10 macro_FPR                      paper=  10.8 artifact=  10.8 ok
+9.1 aaclip K=20 macro_FPR                      paper=   6.6 artifact=   6.6 ok
+9.1 aaclip K=40 macro_FPR                      paper=   6.4 artifact=   6.4 ok
+9.1 aaclip K=80 macro_FPR                      paper=   6.9 artifact=   6.9 ok
+9.2 aaclip K=5 compliance                      paper=  30.0 artifact=  30.0 ok
+9.2 aaclip K=10 compliance                     paper=  45.0 artifact=  45.0 ok
+9.2 aaclip K=20 compliance                     paper=  61.0 artifact=  61.0 ok
+9.2 aaclip K=40 compliance                     paper=  59.0 artifact=  59.0 ok
+9.2 aaclip K=80 compliance                     paper=  58.0 artifact=  58.0 ok
+
+== 9.3: three severity regimes must stay qualitatively distinct ==
+9.3 winclip conservative@K=80                  compliance=93.4 expected in [90,101] ok
+9.3 winclip severe@K=80                        compliance=0.0 expected in [-1,26] ok
+9.3 anomalyclip conservative@K=80              compliance=95.0 expected in [90,101] ok
+9.3 anomalyclip severe@K=80                    compliance=25.0 expected in [-1,26] ok
+9.3 adaclip conservative@K=80                  compliance=96.6 expected in [90,101] ok
+9.3 adaclip severe@K=80                        compliance=0.0 expected in [-1,26] ok
+9.3 aaclip conservative@K=80                   compliance=95.8 expected in [90,101] ok
+9.3 aaclip severe@K=80                         compliance=0.0 expected in [-1,26] ok
+
+== Table 2b: oracle gap conditioned on compliance ==
+T2b winclip compliant budget gap               paper=  11.3 artifact=  11.3 ok
+T2b winclip non-compliant budget gap           paper=  -9.3 artifact=  -9.3 ok
+T2b anomalyclip compliant budget gap           paper=   7.2 artifact=   7.2 ok
+T2b anomalyclip non-compliant budget gap       paper=  -4.9 artifact=  -4.9 ok
+T2b adaclip compliant budget gap               paper=   8.6 artifact=   8.6 ok
+T2b adaclip non-compliant budget gap           paper=  -5.2 artifact=  -5.2 ok
+T2b aaclip compliant budget gap                paper=   7.1 artifact=   7.1 ok
+T2b aaclip non-compliant budget gap            paper=  -4.0 artifact=  -4.0 ok
+
+== Table 7: benchmark context (AUPRO guards the aupro fix) ==
+T7 aaclip aupro                                paper=  84.5 artifact=  84.5 ok
+T7 adaclip aupro                               paper=  81.4 artifact=  81.5 ok
+T7 anomalyclip aupro                           paper=  75.0 artifact=  75.0 ok
+T7 winclip aupro                               paper=  49.2 artifact=  49.2 ok
+
+== Section 10: MVTec AD 2 ==
+10.2 adaclip macro_FPR                         paper=  12.2 artifact=  12.2 ok
+10.2 adaclip compliance                        paper=  55.6 artifact=  55.6 ok
+10.2 winclip macro_FPR                         paper=   7.1 artifact=   7.1 ok
+10.2 winclip compliance                        paper=  66.5 artifact=  66.5 ok
+10.2 aaclip macro_FPR                          paper=   6.5 artifact=   6.5 ok
+10.2 aaclip compliance                         paper=  68.9 artifact=  68.9 ok
+10.2 anomalyclip macro_FPR                     paper=   2.5 artifact=   2.5 ok
+10.2 anomalyclip compliance                    paper=  85.1 artifact=  85.1 ok
+10.2 fruit_jelly/adaclip exceedance            paper=  45.0 artifact=  45.0 ok
+10.2 can/winclip exceedance                    paper=  30.6 artifact=  30.6 ok
+10.2 can/adaclip exceedance                    paper=  34.7 artifact=  34.7 ok
+10.2 fabric/anomalyclip exceedance             paper=  19.7 artifact=  19.7 ok
+10.2 wallplugs/aaclip exceedance               paper=  26.7 artifact=  26.7 ok
+
+============================================================
+MANUSCRIPT: values as printed in the .md vs the artifacts
+============================================================
+
+-- manuscript Table 2 (primary operating point) --
+md T2 WinCLIP macro_fpr                        paper=   5.3 artifact=   5.3 ok
+md T2 WinCLIP worst_fpr                        paper=  32.1 artifact=  32.1 ok
+md T2 WinCLIP compliance                       paper=  70.4 artifact=  70.4 ok
+md T2 WinCLIP macro_f1                         paper=  31.2 artifact=  31.2 ok
+md T2 WinCLIP budget_oracle_gap                paper=   5.2 artifact=   5.2 ok
+md T2 AnomalyCLIP macro_fpr                    paper=   5.1 artifact=   5.1 ok
+md T2 AnomalyCLIP worst_fpr                    paper=  24.4 artifact=  24.4 ok
+md T2 AnomalyCLIP compliance                   paper=  72.2 artifact=  72.2 ok
+md T2 AnomalyCLIP macro_f1                     paper=  71.5 artifact=  71.5 ok
+md T2 AnomalyCLIP budget_oracle_gap            paper=   3.8 artifact=   3.8 ok
+md T2 AdaCLIP macro_fpr                        paper=   5.7 artifact=   5.7 ok
+md T2 AdaCLIP worst_fpr                        paper=  19.3 artifact=  19.3 ok
+md T2 AdaCLIP compliance                       paper=  69.9 artifact=  69.9 ok
+md T2 AdaCLIP macro_f1                         paper=  65.0 artifact=  65.0 ok
+md T2 AdaCLIP budget_oracle_gap                paper=   4.4 artifact=   4.4 ok
+md T2 AA-CLIP macro_fpr                        paper=   6.5 artifact=   6.5 ok
+md T2 AA-CLIP worst_fpr                        paper=  30.0 artifact=  30.0 ok
+md T2 AA-CLIP compliance                       paper=  61.6 artifact=  61.6 ok
+md T2 AA-CLIP macro_f1                         paper=  66.5 artifact=  66.5 ok
+md T2 AA-CLIP budget_oracle_gap                paper=   2.8 artifact=   2.8 ok
+
+-- manuscript Section 9.1 (macro FPR by K) and 9.2 (compliance) --
+md 9.1 winclip K=5                             paper=  17.3 artifact=  17.3 ok
+md 9.1 anomalyclip K=5                         paper=  15.5 artifact=  15.5 ok
+md 9.1 adaclip K=5                             paper=  16.3 artifact=  16.3 ok
+md 9.1 aaclip K=5                              paper=  18.3 artifact=  18.3 ok
+md 9.2 winclip K=5                             paper=  34.0 artifact=  34.0 ok
+md 9.2 anomalyclip K=5                         paper=  40.0 artifact=  40.0 ok
+md 9.2 adaclip K=5                             paper=  36.5 artifact=  36.5 ok
+md 9.2 aaclip K=5                              paper=  30.0 artifact=  30.0 ok
+md 9.1 winclip K=10                            paper=   9.7 artifact=   9.7 ok
+md 9.1 anomalyclip K=10                        paper=   9.8 artifact=   9.8 ok
+md 9.1 adaclip K=10                            paper=   8.8 artifact=   8.8 ok
+md 9.1 aaclip K=10                             paper=  10.8 artifact=  10.8 ok
+md 9.2 winclip K=10                            paper=  50.0 artifact=  50.0 ok
+md 9.2 anomalyclip K=10                        paper=  55.5 artifact=  55.5 ok
+md 9.2 adaclip K=10                            paper=  57.5 artifact=  57.5 ok
+md 9.2 aaclip K=10                             paper=  45.0 artifact=  45.0 ok
+md 9.1 winclip K=20                            paper=   5.4 artifact=   5.4 ok
+md 9.1 anomalyclip K=20                        paper=   5.1 artifact=   5.1 ok
+md 9.1 adaclip K=20                            paper=   5.6 artifact=   5.6 ok
+md 9.1 aaclip K=20                             paper=   6.6 artifact=   6.6 ok
+md 9.2 winclip K=20                            paper=  70.5 artifact=  70.5 ok
+md 9.2 anomalyclip K=20                        paper=  74.5 artifact=  74.5 ok
+md 9.2 adaclip K=20                            paper=  70.0 artifact=  70.0 ok
+md 9.2 aaclip K=20                             paper=  61.0 artifact=  61.0 ok
+md 9.1 winclip K=40                            paper=   4.8 artifact=   4.8 ok
+md 9.1 anomalyclip K=40                        paper=   6.2 artifact=   6.2 ok
+md 9.1 adaclip K=40                            paper=   6.3 artifact=   6.3 ok
+md 9.1 aaclip K=40                             paper=   6.4 artifact=   6.4 ok
+md 9.2 winclip K=40                            paper=  72.0 artifact=  72.0 ok
+md 9.2 anomalyclip K=40                        paper=  68.0 artifact=  68.0 ok
+md 9.2 adaclip K=40                            paper=  64.5 artifact=  64.5 ok
+md 9.2 aaclip K=40                             paper=  59.0 artifact=  59.0 ok
+md 9.1 winclip K=80                            paper=   6.0 artifact=   6.0 ok
+md 9.1 anomalyclip K=80                        paper=   6.8 artifact=   6.8 ok
+md 9.1 adaclip K=80                            paper=   6.0 artifact=   6.0 ok
+md 9.1 aaclip K=80                             paper=   6.9 artifact=   6.9 ok
+md 9.2 winclip K=80                            paper=  69.5 artifact=  69.5 ok
+md 9.2 anomalyclip K=80                        paper=  67.0 artifact=  67.0 ok
+md 9.2 adaclip K=80                            paper=  66.5 artifact=  66.5 ok
+md 9.2 aaclip K=80                             paper=  58.0 artifact=  58.0 ok
+
+-- IMCOM Table III (primary operating point) --
+imcom T3 WinCLIP macro_fpr                     paper=   5.3 artifact=   5.3 ok
+imcom T3 WinCLIP worst_fpr                     paper=  32.1 artifact=  32.1 ok
+imcom T3 WinCLIP compliance                    paper=  70.4 artifact=  70.4 ok
+imcom T3 WinCLIP macro_f1                      paper=  31.2 artifact=  31.2 ok
+imcom T3 WinCLIP budget_oracle_gap             paper=   5.2 artifact=   5.2 ok
+imcom T3 AnomalyCLIP macro_fpr                 paper=   5.1 artifact=   5.1 ok
+imcom T3 AnomalyCLIP worst_fpr                 paper=  24.4 artifact=  24.4 ok
+imcom T3 AnomalyCLIP compliance                paper=  72.2 artifact=  72.2 ok
+imcom T3 AnomalyCLIP macro_f1                  paper=  71.5 artifact=  71.5 ok
+imcom T3 AnomalyCLIP budget_oracle_gap         paper=   3.8 artifact=   3.8 ok
+imcom T3 AdaCLIP macro_fpr                     paper=   5.7 artifact=   5.7 ok
+imcom T3 AdaCLIP worst_fpr                     paper=  19.3 artifact=  19.3 ok
+imcom T3 AdaCLIP compliance                    paper=  69.9 artifact=  69.9 ok
+imcom T3 AdaCLIP macro_f1                      paper=  65.0 artifact=  65.0 ok
+imcom T3 AdaCLIP budget_oracle_gap             paper=   4.4 artifact=   4.4 ok
+imcom T3 AA-CLIP macro_fpr                     paper=   6.5 artifact=   6.5 ok
+imcom T3 AA-CLIP worst_fpr                     paper=  30.0 artifact=  30.0 ok
+imcom T3 AA-CLIP compliance                    paper=  61.6 artifact=  61.6 ok
+imcom T3 AA-CLIP macro_f1                      paper=  66.5 artifact=  66.5 ok
+imcom T3 AA-CLIP budget_oracle_gap             paper=   2.8 artifact=   2.8 ok
+
+-- IMCOM Table IV (readout ablation) --
+imcom T4 winclip orig f1                       paper=  31.4 artifact=  31.4 ok
+imcom T4 winclip orig fpr                      paper=   5.0 artifact=   5.0 ok
+imcom T4 winclip orig ceiling                  paper=  28.4 artifact=  28.4 ok
+imcom T4 winclip mean f1                       paper=  30.8 artifact=  30.8 ok
+imcom T4 winclip mean fpr                      paper=   7.3 artifact=   7.3 ok
+imcom T4 winclip mean ceiling                  paper=  23.8 artifact=  23.8 ok
+imcom T4 winclip max f1                        paper=  31.4 artifact=  31.4 ok
+imcom T4 winclip max fpr                       paper=   5.0 artifact=   5.0 ok
+imcom T4 winclip max ceiling                   paper=  28.4 artifact=  28.4 ok
+imcom T4 winclip q99 f1                        paper=  31.4 artifact=  31.4 ok
+imcom T4 winclip q99 fpr                       paper=   5.5 artifact=   5.5 ok
+imcom T4 winclip q99 ceiling                   paper=  27.5 artifact=  27.5 ok
+imcom T4 winclip top1pct f1                    paper=  31.2 artifact=  31.2 ok
+imcom T4 winclip top1pct fpr                   paper=   5.3 artifact=   5.3 ok
+imcom T4 winclip top1pct ceiling               paper=  27.9 artifact=  27.9 ok
+imcom T4 anomalyclip orig f1                   paper=  64.4 artifact=  64.4 ok
+imcom T4 anomalyclip orig fpr                  paper=   4.5 artifact=   4.5 ok
+imcom T4 anomalyclip orig ceiling              paper=  61.6 artifact=  61.6 ok
+imcom T4 anomalyclip mean f1                   paper=  61.4 artifact=  61.4 ok
+imcom T4 anomalyclip mean fpr                  paper=   5.7 artifact=   5.7 ok
+imcom T4 anomalyclip mean ceiling              paper=  57.5 artifact=  57.5 ok
+imcom T4 anomalyclip max f1                    paper=  70.0 artifact=  70.0 ok
+imcom T4 anomalyclip max fpr                   paper=   4.9 artifact=   4.9 ok
+imcom T4 anomalyclip max ceiling               paper=  65.6 artifact=  65.6 ok
+imcom T4 anomalyclip q99 f1                    paper=  69.0 artifact=  69.0 ok
+imcom T4 anomalyclip q99 fpr                   paper=   5.4 artifact=   5.4 ok
+imcom T4 anomalyclip q99 ceiling               paper=  63.5 artifact=  63.5 ok
+imcom T4 anomalyclip top1pct f1                paper=  71.5 artifact=  71.5 ok
+imcom T4 anomalyclip top1pct fpr               paper=   5.1 artifact=   5.1 ok
+imcom T4 anomalyclip top1pct ceiling           paper=  66.4 artifact=  66.4 ok
+imcom T4 adaclip orig f1                       paper=  65.6 artifact=  65.6 ok
+imcom T4 adaclip orig fpr                      paper=   5.3 artifact=   5.3 ok
+imcom T4 adaclip orig ceiling                  paper=  58.6 artifact=  58.6 ok
+imcom T4 adaclip mean f1                       paper=  62.4 artifact=  62.4 ok
+imcom T4 adaclip mean fpr                      paper=   5.5 artifact=   5.5 ok
+imcom T4 adaclip mean ceiling                  paper=  55.1 artifact=  55.1 ok
+imcom T4 adaclip max f1                        paper=  63.1 artifact=  63.1 ok
+imcom T4 adaclip max fpr                       paper=   4.8 artifact=   4.8 ok
+imcom T4 adaclip max ceiling                   paper=  59.5 artifact=  59.5 ok
+imcom T4 adaclip q99 f1                        paper=  64.8 artifact=  64.8 ok
+imcom T4 adaclip q99 fpr                       paper=   6.2 artifact=   6.2 ok
+imcom T4 adaclip q99 ceiling                   paper=  59.3 artifact=  59.3 ok
+imcom T4 adaclip top1pct f1                    paper=  65.0 artifact=  65.0 ok
+imcom T4 adaclip top1pct fpr                   paper=   5.7 artifact=   5.7 ok
+imcom T4 adaclip top1pct ceiling               paper=  61.2 artifact=  61.2 ok
+imcom T4 aaclip orig f1                        paper=  57.1 artifact=  57.1 ok
+imcom T4 aaclip orig fpr                       paper=   4.9 artifact=   4.9 ok
+imcom T4 aaclip orig ceiling                   paper=  53.8 artifact=  53.8 ok
+imcom T4 aaclip mean f1                        paper=  59.2 artifact=  59.2 ok
+imcom T4 aaclip mean fpr                       paper=   7.0 artifact=   7.0 ok
+imcom T4 aaclip mean ceiling                   paper=  51.2 artifact=  51.2 ok
+imcom T4 aaclip max f1                         paper=  66.0 artifact=  66.0 ok
+imcom T4 aaclip max fpr                        paper=   6.1 artifact=   6.1 ok
+imcom T4 aaclip max ceiling                    paper=  60.8 artifact=  60.8 ok
+imcom T4 aaclip q99 f1                         paper=  65.9 artifact=  65.9 ok
+imcom T4 aaclip q99 fpr                        paper=   6.2 artifact=   6.2 ok
+imcom T4 aaclip q99 ceiling                    paper=  61.1 artifact=  61.1 ok
+imcom T4 aaclip top1pct f1                     paper=  66.5 artifact=  66.5 ok
+imcom T4 aaclip top1pct fpr                    paper=   6.5 artifact=   6.5 ok
+imcom T4 aaclip top1pct ceiling                paper=  61.5 artifact=  61.5 ok
+
+-- IMCOM Section VI-D (MVTec AD 2, six retained conditions) --
+imcom AD2 adaclip macro_FPR                    paper=  12.5 artifact=  12.5 ok
+imcom AD2 adaclip compliance                   paper=  54.6 artifact=  54.6 ok
+imcom AD2 winclip macro_FPR                    paper=   7.2 artifact=   7.2 ok
+imcom AD2 winclip compliance                   paper=  66.0 artifact=  66.0 ok
+imcom AD2 aaclip macro_FPR                     paper=   6.3 artifact=   6.3 ok
+imcom AD2 aaclip compliance                    paper=  69.6 artifact=  69.6 ok
+imcom AD2 anomalyclip macro_FPR                paper=   2.5 artifact=   2.5 ok
+imcom AD2 anomalyclip compliance               paper=  85.1 artifact=  85.1 ok
+imcom AD2 max exceed rate (Fig. 5)             paper=  45.0 artifact=  45.0 ok
+
+-- IMCOM Fig. 1 example (per-class thresholds) --
+imcom Fig1 t(hazelnut)                         paper=  87.0 artifact=  87.0 ok
+imcom Fig1 t(carpet)                           paper=  30.0 artifact=  30.0 ok
+imcom Fig1 classes calling q=0.7 normal        paper=   9.0 artifact=   9.0 ok
+imcom Fig1 classes calling q=0.7 anomalous     paper=  18.0 artifact=  18.0 ok
+
+-- LaTeX Table: main operating point --
+latex main WinCLIP macro_fpr                   paper=   5.3 artifact=   5.3 ok
+latex main WinCLIP worst_fpr                   paper=  32.1 artifact=  32.1 ok
+latex main WinCLIP compliance                  paper=  70.4 artifact=  70.4 ok
+latex main WinCLIP macro_f1                    paper=  31.2 artifact=  31.2 ok
+latex main WinCLIP budget_oracle_gap           paper=   5.2 artifact=   5.2 ok
+latex main AnomalyCLIP macro_fpr               paper=   5.1 artifact=   5.1 ok
+latex main AnomalyCLIP worst_fpr               paper=  24.4 artifact=  24.4 ok
+latex main AnomalyCLIP compliance              paper=  72.2 artifact=  72.2 ok
+latex main AnomalyCLIP macro_f1                paper=  71.5 artifact=  71.5 ok
+latex main AnomalyCLIP budget_oracle_gap       paper=   3.8 artifact=   3.8 ok
+latex main AdaCLIP macro_fpr                   paper=   5.7 artifact=   5.7 ok
+latex main AdaCLIP worst_fpr                   paper=  19.3 artifact=  19.3 ok
+latex main AdaCLIP compliance                  paper=  69.9 artifact=  69.9 ok
+latex main AdaCLIP macro_f1                    paper=  65.0 artifact=  65.0 ok
+latex main AdaCLIP budget_oracle_gap           paper=   4.4 artifact=   4.4 ok
+latex main AA-CLIP macro_fpr                   paper=   6.5 artifact=   6.5 ok
+latex main AA-CLIP worst_fpr                   paper=  30.0 artifact=  30.0 ok
+latex main AA-CLIP compliance                  paper=  61.6 artifact=  61.6 ok
+latex main AA-CLIP macro_f1                    paper=  66.5 artifact=  66.5 ok
+latex main AA-CLIP budget_oracle_gap           paper=   2.8 artifact=   2.8 ok
+
+-- LaTeX Table: read-out ablation (transposed) --
+latex ceiling winclip orig                     paper=  28.4 artifact=  28.4 ok
+latex ceiling winclip mean                     paper=  23.8 artifact=  23.8 ok
+latex ceiling winclip max                      paper=  28.4 artifact=  28.4 ok
+latex ceiling winclip q99                      paper=  27.5 artifact=  27.5 ok
+latex ceiling winclip top1pct                  paper=  27.9 artifact=  27.9 ok
+latex delta winclip ceiling                    paper=  -0.5 artifact=  -0.5 ok
+latex delta winclip f1                         paper=  -0.2 artifact=  -0.2 ok
+latex ceiling anomalyclip orig                 paper=  61.6 artifact=  61.6 ok
+latex ceiling anomalyclip mean                 paper=  57.5 artifact=  57.5 ok
+latex ceiling anomalyclip max                  paper=  65.6 artifact=  65.6 ok
+latex ceiling anomalyclip q99                  paper=  63.5 artifact=  63.5 ok
+latex ceiling anomalyclip top1pct              paper=  66.4 artifact=  66.4 ok
+latex delta anomalyclip ceiling                paper=   4.8 artifact=   4.8 ok
+latex delta anomalyclip f1                     paper=   7.1 artifact=   7.1 ok
+latex ceiling adaclip orig                     paper=  58.6 artifact=  58.6 ok
+latex ceiling adaclip mean                     paper=  55.1 artifact=  55.1 ok
+latex ceiling adaclip max                      paper=  59.5 artifact=  59.5 ok
+latex ceiling adaclip q99                      paper=  59.3 artifact=  59.3 ok
+latex ceiling adaclip top1pct                  paper=  61.2 artifact=  61.2 ok
+latex delta adaclip ceiling                    paper=   2.6 artifact=   2.6 ok
+latex delta adaclip f1                         paper=  -0.7 artifact=  -0.7 ok
+latex ceiling aaclip orig                      paper=  53.8 artifact=  53.8 ok
+latex ceiling aaclip mean                      paper=  51.2 artifact=  51.2 ok
+latex ceiling aaclip max                       paper=  60.8 artifact=  60.8 ok
+latex ceiling aaclip q99                       paper=  61.1 artifact=  61.1 ok
+latex ceiling aaclip top1pct                   paper=  61.5 artifact=  61.5 ok
+latex delta aaclip ceiling                     paper=   7.7 artifact=   7.7 ok
+latex delta aaclip f1                          paper=   9.4 artifact=   9.4 ok
+
+-- LaTeX prose numbers --
+latex Fig1 t(hazelnut)                         paper=  87.0 artifact=  87.0 ok
+latex Fig1 t(carpet)                           paper=  30.0 artifact=  30.0 ok
+latex Fig1 anomalous count                     paper=  18.0 artifact=  18.0 ok
+latex Fig1 normal count                        paper=   9.0 artifact=   9.0 ok
+latex AD2 adaclip macro_FPR                    paper=  12.5 artifact=  12.5 ok
+latex AD2 winclip macro_FPR                    paper=   7.2 artifact=   7.2 ok
+latex AD2 aaclip macro_FPR                     paper=   6.3 artifact=   6.3 ok
+latex AD2 anomalyclip macro_FPR                paper=   2.5 artifact=   2.5 ok
+
+==== 0 mismatches ====
