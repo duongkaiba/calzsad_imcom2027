@@ -1,38 +1,49 @@
 # CAL-ZSAD
 
-**Normal-Only Operating-Point Calibration for Frozen Zero-Shot Anomaly Detectors**  
-Duong Nguyen and Nhan Thi Cao · Accepted at IMCOM 2027
+### Normal-Only Operating-Point Calibration for Frozen Zero-Shot Anomaly Detectors
 
-CAL-ZSAD turns a frozen anomaly detector's scores into an image-level decision
-at a prescribed false-positive budget. It uses normal calibration images from
-the target class, without anomaly labels or detector retraining. The operating
-point uses a top-1% anomaly-map readout and a conformal upper order statistic.
-Class-wise false-positive reliability, rather than ranking accuracy alone, is
-the focus of the evaluation.
+**Duong Nguyen · Nhan Thi Cao | Accepted at IMCOM 2027**
 
-This repository contains the method, detector adapters, evaluation code, and
-reference evidence for the accepted camera-ready paper. It is a curated release;
-early research prototypes are not the method implemented here.
+[Paper source](docs/camera_ready.tex) · [Reproduce](docs/REPRODUCING.md) · [Module architecture](docs/ARCHITECTURE.md) · [Citation](CITATION.cff) · [License](LICENSE)
 
-## Method architecture
+**A frozen detector, K normal images, one decision threshold per target class.**
+No detector retraining or anomaly labels are required for calibration.
 
-The CAL-ZSAD method is implemented in **`lib/operational.py`**. It is a
-training-free calibration module, not a new neural network:
+## Architecture
 
-```text
-Frozen detector maps -> tail image scores -> threshold from K normal scores
-Test image score >= class threshold -> anomaly decision
-```
+![CAL-ZSAD calibration and inference architecture](assets/figures/architecture.png)
 
-`tail_image_score` defines the readout; `conformal_threshold` selects the
-normal-only threshold and reports feasibility. `scripts/21_operational.py`
-orchestrates the evaluation. See [ARCHITECTURE.md](docs/ARCHITECTURE.md) for the
-data-flow diagram, function map, split boundaries and a minimal API example.
+Calibration runs once per class. Inference uses the same score readout and the
+stored threshold. The method lives in **`lib/operational.py`**:
+`tail_image_score` → `conformal_threshold`. See the [function map](docs/ARCHITECTURE.md).
 
-## Quick start: check the paper results on CPU
+## Results
 
-Python 3.12 is the recorded research runtime. No dataset, GPU, detector checkout,
-or checkpoint is needed for these commands:
+![Class-wise false-positive rates for four frozen detectors](assets/figures/perclass_fpr.png)
+
+**27 target classes · 6 datasets · K=20 · 5% budget · 8 calibration draws**
+
+| Frozen detector | Macro FPR (%) | Compliance (%) | Macro F1 (%) |
+|---|---:|---:|---:|
+| WinCLIP | 5.3 | 70.4 | 31.2 |
+| AnomalyCLIP | 5.1 | 72.2 | 71.5 |
+| AdaCLIP | 5.7 | 69.9 | 65.0 |
+| AA-CLIP | 6.5 | 61.6 | 66.5 |
+
+A low average FPR can hide class-wise failures. Compliance uses a 2-point
+tolerance. Bars average each class over draws; table compliance is computed
+within each draw, then averaged. [Reference data](results/paper/) · [Protocol](docs/REPRODUCING.md)
+
+## Why calibrate each class?
+
+![The same anomaly score can imply opposite decisions across classes](assets/figures/threshold_meaning.png)
+
+The same score, 0.7, falls below the hazelnut threshold but above the carpet
+threshold. One numerical threshold does not mean one false-positive rate.
+
+## Quick start
+
+Verify the reported tables on CPU without datasets or detector checkpoints:
 
 ```bash
 git clone https://github.com/duongkaiba/calzsad_imcom2027.git
@@ -44,65 +55,27 @@ python -m unittest discover -s tests -v
 python scripts/30_verify_paper_numbers.py
 ```
 
-The verifier compares the machine-checkable camera-ready tables and selected
-prose values with the bundled CSVs. It exits nonzero on mismatches or missing
-required evidence. This checks the reported numbers; it does **not** rerun
-inference from raw images or certify every sentence in the paper.
+For raw-image inference, configure `configs/paths.local.yaml` from the
+[example](configs/paths.example.yaml), then follow
+[Reproducing the paper](docs/REPRODUCING.md) and [Detector setup](docs/THIRD_PARTY.md).
 
-## Run from detector predictions or raw images
+## Code and validation
 
-See [REPRODUCING.md](docs/REPRODUCING.md) for split roles, exact commands and the
-mapping from paper sections to scripts. Detector setup, observed upstream
-revisions, patches and current limitations are in
-[THIRD_PARTY.md](docs/THIRD_PARTY.md).
-
-Copy `configs/paths.example.yaml` to `configs/paths.local.yaml` and set your
-dataset, checkpoint and detector paths. Relative paths resolve from this
-release's root. `CALZSAD_CONFIG=/path/to/config.yaml` selects another file.
-Input directories are never created by merely reading configuration.
-
-The paper uses the **full train-normal pool** for the primary datasets, and
-**validation** for MVTec AD 2 calibration. Evaluation uses the full test split
-(or AD 2 `test_public`). Omitting `--cal_root` in the evaluation script invokes
-an older test-carve mode; do not use that mode to reproduce the paper.
-
-## Layout
-
-| Path | Purpose |
+| Path | Contents |
 |---|---|
-| `lib/operational.py` | Image-level readout, calibration, operating points and aggregation |
-| `lib/data.py`, `lib/metrics.py` | Prediction loading and evaluation metrics |
-| `lib/config.py` | Portable path configuration |
-| `scripts/01_*`, `02_*`, `03_*`, `19_*` | Adapters for AA-CLIP, AnomalyCLIP, AdaCLIP and WinCLIP |
-| `scripts/21_*` through `38_*` | Selected paper evaluation and analysis scripts, with original numbering |
-| `patches/` | Required modifications to detector checkouts |
-| `results/paper/` | Reference evidence; preserve these files when rerunning experiments |
-| `outputs/` | New results, excluded from Git |
-| `docs/camera_ready.tex` | Accepted LaTeX source used as the numerical verification target |
-| `docs/core-provenance.json` | Source revision and hashes of unchanged scientific core files |
-| `tests/` | CPU checks for calibration, decision and aggregation conventions |
+| `lib/` | Calibration, data loading and metrics |
+| `scripts/` | Detector adapters, evaluation and paper checks |
+| `results/paper/` | Reference evidence; new runs write to `outputs/` |
+| `tests/` | CPU unit and integration checks |
 
-The LaTeX file is included as a verification input, not as a complete camera-ready
-build bundle. It references paper figures and the IEEE class outside this release.
+**10 tests passed; 240 numerical comparisons, 0 mismatches.** These verify the
+core and recorded evidence, not a full rerun of GPU inference.
+[Validation details and remaining limits](docs/VALIDATION.md).
 
-## Scope and reproducibility status
+## Citation and license
 
-- Image-level operational calibration is the method; pixel ranking results are
-  benchmark context, not pixel-level threshold calibration.
-- A small calibration pool imposes a finite-sample floor on the requested budget.
-  Normal-only calibration does not guarantee empirical FPR compliance under shift.
-- New runs write outside `results/paper/` by default.
-- See [VALIDATION.md](docs/VALIDATION.md) for checks actually run and those still
-  requiring raw inputs and detector weights. The frozen raw prediction dumps
-  are not bundled with this release.
-
-## Citation and licensing
-
-Citation metadata is in [CITATION.cff](CITATION.cff). Publication DOI and page
-numbers are omitted until available. Third-party software and weights retain
-their own terms. Original CAL-ZSAD code is provided under the custom
-[CAL-ZSAD Academic Research License](LICENSE): eligible noncommercial academic
-research and teaching are permitted; use by, for, or on behalf of a commercial
-entity, including internal research or evaluation, requires a separate written
-license. This is source-available research code, not an open-source release.
-These restrictions do not relicense third-party material or the paper.
+Use [CITATION.cff](CITATION.cff) to cite the accepted paper.
+Original code uses the custom [CAL-ZSAD Academic Research License](LICENSE).
+Eligible noncommercial academic use is permitted. Commercial-entity use,
+including internal research or evaluation, requires a separate written license.
+Third-party terms remain separate. This is source-available, not open source.
