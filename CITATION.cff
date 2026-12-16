@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "Please cite the accepted IMCOM 2027 paper when using this research code."
+title: "CAL-ZSAD: Normal-Only Operating-Point Calibration for Frozen Zero-Shot Anomaly Detectors"
+type: software
+authors:
+  - family-names: Nguyen
+    given-names: Duong
+  - family-names: Cao
+    given-names: Nhan Thi
+repository-code: "https://github.com/duongkaiba/calzsad_imcom2027"
+preferred-citation:
+  type: conference-paper
+  title: "CAL-ZSAD: Normal-Only Operating-Point Calibration for Frozen Zero-Shot Anomaly Detectors"
+  authors:
+    - family-names: Nguyen
+      given-names: Duong
+    - family-names: Cao
+      given-names: Nhan Thi
+  year: 2027
+  conference:
+    name: "IMCOM 2027"
+  notes: "Accepted; DOI and final proceedings pagination not yet recorded in this release."
