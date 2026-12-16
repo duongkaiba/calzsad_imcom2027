@@ -42,13 +42,11 @@ import pandas as pd
 from scipy import stats
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
-from lib.config import load_config  # noqa: E402
-from lib.data import list_datasets, unique_datasets, load_classes  # noqa: E402
-from lib.metrics import has_both  # noqa: E402
-from lib.operational import (  # noqa: E402
-    tail_image_score, conformal_threshold, operating_point, recall_ceiling,
-    draw_calibration,
-)
+from calzsad.config import load_config  # noqa: E402
+from calzsad.data import list_datasets, unique_datasets, load_classes  # noqa: E402
+from calzsad.metrics import has_both  # noqa: E402
+from calzsad.method import (tail_image_score, conformal_threshold)
+from calzsad.evaluation import (operating_point, recall_ceiling, draw_calibration)
 
 OUT = os.path.join(load_config()['results_dir'], 'reviewer_response')
 DETECTORS = ['winclip', 'anomalyclip', 'adaclip', 'aaclip']
