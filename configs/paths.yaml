@@ -1,0 +1,28 @@
+# Relative paths are resolved from the release root; customize dataset mappings for your downloads.
+project_root: .
+data_root: data/industrial
+dataset_paths:
+  Brain: ../medical/medical/Brain_AD/BraTS2021_slice
+  Liver: ../medical/medical/Liver_AD/hist_DIY
+  Retina: ../medical/medical/Retina_RESC_AD-003/RESC
+  Colon_clinicDB: ../medical/Colon/CVC-ClinicDB
+  Colon_colonDB: ../medical/Colon/CVC-ColonDB
+  Colon_cvc300: ../medical/Colon/CVC-300
+  Colon_Kvasir: ../medical/Colon/Kvasir
+  BTAD: BTAD/BTech_Dataset_transformed
+  MPDD: MPDD
+  MVTec: MVTec
+  MVTecAD2: mvtec_ad_2
+  VisA: VisA
+aaclip_repo: third_party/AA-CLIP
+aaclip_checkpoint: checkpoints/aaclip/visa_trained
+dump_root: dumps
+results_dir: outputs/results
+figs_dir: outputs/figs
+source_domain: VisA
+target_far: 0.05
+epoch: null
+anomalyclip_repo: third_party/AnomalyCLIP
+anomalyclip_checkpoint: checkpoints/anomalyclip/epoch_15.pth
+adaclip_repo: third_party/AdaCLIP
+winclip_repo: third_party/WinCLIP
