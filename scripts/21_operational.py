@@ -15,7 +15,7 @@ move the headline numbers:
   3. alpha < 1/(K+1) is marked `feasible=False` instead of silently falling back
      to max(ref). Such rows must not be described as targeting alpha.
 
-Locked before running (see lib/operational.py): image score = mean of top-1%
+Locked before running (see calzsad/method.py and calzsad/evaluation.py): image score = mean of top-1%
 pixels, compliance eps = 0.02, decision rule s >= t.
 
 Calibration pool: pass --cal_root dumps_cal to draw the K normals from the
@@ -38,15 +38,11 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
-from lib.config import load_config
-from lib.data import list_datasets, unique_datasets, load_classes
-from lib.metrics import has_both
-from lib.operational import (
-    tail_image_score, conformal_threshold, is_feasible, min_feasible_alpha,
-    operating_point, budget_oracle_threshold, realized_oracle_threshold,
-    recall_ceiling, aggregate_classes, compliance_at, COMPLIANCE_EPS,
-    draw_calibration,
-)
+from calzsad.config import load_config
+from calzsad.data import list_datasets, unique_datasets, load_classes
+from calzsad.metrics import has_both
+from calzsad.method import (tail_image_score, conformal_threshold, is_feasible, min_feasible_alpha)
+from calzsad.evaluation import (operating_point, budget_oracle_threshold, realized_oracle_threshold, recall_ceiling, aggregate_classes, compliance_at, COMPLIANCE_EPS, draw_calibration)
 
 EPS_SENSITIVITY = 0.01
 PRIMARY_K = 20
