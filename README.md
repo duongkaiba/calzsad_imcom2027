@@ -14,7 +14,7 @@ No detector retraining or anomaly labels are required for calibration.
 ![CAL-ZSAD calibration and inference architecture](assets/figures/architecture.png)
 
 Calibration runs once per class. Inference uses the same score readout and the
-stored threshold. The method lives in **`lib/operational.py`**:
+stored threshold. The method lives in **`calzsad/method.py`**:
 `tail_image_score` → `conformal_threshold`. See the [function map](docs/ARCHITECTURE.md).
 
 ## Results
@@ -63,7 +63,9 @@ For raw-image inference, configure `configs/paths.local.yaml` from the
 
 | Path | Contents |
 |---|---|
-| `lib/` | Calibration, data loading and metrics |
+| `calzsad/method.py` | CAL-ZSAD score readout and normal-only threshold |
+| `calzsad/evaluation.py` | Sampling, operating-point metrics and oracle references |
+| `calzsad/` | Named method package, data loading and configuration |
 | `scripts/` | Detector adapters, evaluation and paper checks |
 | `results/paper/` | Reference evidence; new runs write to `outputs/` |
 | `tests/` | CPU unit and integration checks |
