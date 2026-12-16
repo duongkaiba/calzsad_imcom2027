@@ -25,7 +25,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
-from lib.operational import COMPLIANCE_EPS
+from calzsad.evaluation import (COMPLIANCE_EPS)
 
 MODELS = ['winclip', 'anomalyclip', 'adaclip', 'aaclip']
 KS = [5, 10, 20, 40, 80]
@@ -62,7 +62,7 @@ EXPECT_AD2_CLASS = [('fruit_jelly', 'adaclip', 45.0), ('can', 'winclip', 30.6),
 EXPECT_GAP_COMPLIANT = {'winclip': (11.29, -9.26), 'anomalyclip': (7.17, -4.93),
                         'adaclip': (8.57, -5.19), 'aaclip': (7.10, -3.97)}
 # Table 7, benchmark context (calibration-invariant): AUPRO on the six target
-# datasets. Guards the exact-breakpoint implementation in lib.metrics.aupro,
+# datasets. Guards the exact-breakpoint implementation in calzsad.metrics.aupro,
 # which scripts/34_validate_aupro.py checks against an independent reference to
 # <1e-4. The original score-uniform grid returned ~3 for adaclip; an
 # intermediate FPR-quantile grid still left ~1 point of bias on one class.
