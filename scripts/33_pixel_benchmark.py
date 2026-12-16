@@ -27,9 +27,9 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
-from lib.config import load_config
-from lib.data import list_datasets, unique_datasets, load_classes
-from lib.metrics import pixel_metrics, aupro, aupimo, image_metrics
+from calzsad.config import load_config
+from calzsad.data import list_datasets, unique_datasets, load_classes
+from calzsad.metrics import pixel_metrics, aupro, aupimo, image_metrics
 
 MODELS = ['winclip', 'anomalyclip', 'adaclip', 'aaclip']
 
