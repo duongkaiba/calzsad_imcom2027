@@ -36,14 +36,11 @@ import pandas as pd
 from scipy import stats
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
-from lib.config import load_config
-from lib.data import list_datasets, unique_datasets, load_classes
-from lib.metrics import has_both
-from lib.operational import (
-    tail_image_score, conformal_threshold, operating_point,
-    budget_oracle_threshold, min_feasible_alpha, is_feasible, COMPLIANCE_EPS,
-    draw_calibration,
-)
+from calzsad.config import load_config
+from calzsad.data import list_datasets, unique_datasets, load_classes
+from calzsad.metrics import has_both
+from calzsad.method import (tail_image_score, conformal_threshold, min_feasible_alpha, is_feasible)
+from calzsad.evaluation import (operating_point, budget_oracle_threshold, COMPLIANCE_EPS, draw_calibration)
 
 ALPHA = 0.05
 SHIFT_P = 0.05          # kept only as a reported diagnostic, not as the grouping
