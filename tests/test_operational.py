@@ -1,8 +1,8 @@
 """Boundary checks for the paper's operating-point conventions (no datasets)."""
 import unittest
 import numpy as np
-from lib.operational import (conformal_threshold, operating_point,
-    budget_oracle_threshold, draw_calibration, tail_image_score, aggregate_classes)
+from calzsad.method import (conformal_threshold, tail_image_score)
+from calzsad.evaluation import (operating_point, budget_oracle_threshold, draw_calibration, aggregate_classes)
 
 
 class OperatingPointTests(unittest.TestCase):
