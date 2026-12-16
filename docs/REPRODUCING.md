@@ -22,7 +22,8 @@ python scripts/30_verify_paper_numbers.py --results-dir outputs/results
 
 It requires all expected files, including supporting analyses. A partial run is
 not a reproduction of the full evidence package. The included LaTeX is a
-verification target; the IEEE class and paper figure bundle are not bundled.
+verification target. Paper figure PDFs are bundled in `assets/figures/source/`;
+the IEEE class and a complete LaTeX build layout are not bundled.
 
 ## 2. Configure external inputs
 
