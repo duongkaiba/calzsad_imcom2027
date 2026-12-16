@@ -1,0 +1,76 @@
+CAL-ZSAD Academic Research License, Version 1.0
+
+Copyright (c) 2026 CAL-ZSAD authors.
+
+This is a custom source-available license. It is not the MIT License,
+Apache License, or a PolyForm license, and it is not an open-source license.
+
+1. Scope
+
+This license applies only to original CAL-ZSAD software and documentation for
+which the copyright holders can grant these rights. Third-party code, patches
+containing third-party material, model weights, datasets, and the paper retain
+their respective copyright and license terms. This license grants no rights
+in those materials beyond rights independently available from their owners.
+
+2. Permitted academic use
+
+The copyright holders grant individuals acting in their personal academic
+capacity, accredited educational institutions, and public or nonprofit research
+institutions a non-exclusive, worldwide, royalty-free permission to inspect,
+run, reproduce, and modify the original CAL-ZSAD software solely for
+noncommercial academic research, teaching, and scholarly reproducibility.
+
+This permission does not extend to work performed by, for, or on behalf of a
+commercial entity, even when described as research, evaluation, or a pilot.
+Commercial sponsorship does not by itself permit use that benefits a
+commercial entity through contracted work, internal development, products,
+services, or transfer of a software implementation.
+
+3. Uses requiring a separate written agreement
+
+A separate written license from the copyright holders is required before:
+(a) use by, for, or on behalf of a for-profit company, business, startup,
+    consultant serving a commercial client, or other commercial entity;
+(b) internal corporate research, evaluation, benchmarking, prototyping,
+    training, development, or deployment;
+(c) incorporation into a commercial product or service, provision as a hosted
+    service, sale, sublicensing, or other commercial exploitation; or
+(d) transfer of the software or a derivative to a commercial entity for any
+    of the uses above.
+
+No commercial permission is granted by public availability, download,
+citation, payment for unrelated services, or the absence of a fee on a copy.
+Commercial terms, including any fee, must be agreed in writing. The copyright
+holders are not obliged to grant a commercial license.
+
+4. Copies, modifications, and attribution
+
+Recipients may share the original software or modifications for the permitted
+academic uses only if they include this license and all applicable notices,
+identify their modifications, and do not grant broader rights to the original
+software. Scholarly publications using this software should cite the CAL-ZSAD
+paper identified in CITATION.cff. Citation alone does not authorize a use
+otherwise prohibited by this license. No trademark endorsement is granted.
+
+5. Termination and reserved rights
+
+Permissions under this license terminate upon breach. Rights not expressly
+granted are reserved. This license does not restrict rights that cannot be
+restricted under applicable law. It licenses this implementation; it does not
+claim ownership of third-party implementations or of scientific ideas as such.
+
+6. Disclaimer
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. TO THE EXTENT PERMITTED BY APPLICABLE LAW, THE COPYRIGHT
+HOLDERS SHALL NOT BE LIABLE FOR CLAIMS, DAMAGES, OR OTHER LIABILITY ARISING
+FROM THE SOFTWARE OR ITS USE.
+
+7. Contact
+
+For commercial licensing or permissions outside Section 2, contact the
+CAL-ZSAD authors through the contact details in the paper or open a licensing
+request at https://github.com/duongkaiba/calzsad_imcom2027/issues .
+A request or discussion alone is not a grant of permission.
