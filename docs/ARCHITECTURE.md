@@ -34,15 +34,15 @@ inference path.
 | Responsibility | Module and function |
 |---|---|
 | Convert detector maps into image scores | `calzsad/method.py::tail_image_score` |
-| Stable class-specific calibration sampling for experiments | `calibration_rng`, `draw_calibration` |
-| Threshold and finite-sample feasibility | `conformal_threshold`, `is_feasible`, `min_feasible_alpha` |
-| Evaluate a fixed threshold with the paper's tie convention | `operating_point` |
-| Class-level aggregation and compliance diagnostics | `aggregate_classes`, `compliance_at` |
-| Label-based comparison, not deployable calibration | `budget_oracle_threshold`, `realized_oracle_threshold`, `recall_ceiling` |
+| Stable class-specific calibration sampling for experiments | `calzsad/evaluation.py::calibration_rng`, `draw_calibration` |
+| Threshold and finite-sample feasibility | `calzsad/method.py::conformal_threshold`, `is_feasible`, `min_feasible_alpha` |
+| Evaluate a fixed threshold with the paper's tie convention | `calzsad/evaluation.py::operating_point` |
+| Class-level aggregation and compliance diagnostics | `calzsad/evaluation.py::aggregate_classes`, `compliance_at` |
+| Label-based comparison, not deployable calibration | `calzsad/evaluation.py::budget_oracle_threshold`, `realized_oracle_threshold`, `recall_ceiling` |
 | Load detector prediction dumps | `calzsad/data.py::load_classes` |
 | Ranking metrics reported as benchmark context | `calzsad/metrics.py` |
 | External paths and dataset locations | `calzsad/config.py` |
-| Metadata preparation for calibration images | `23_make_calib_meta.py`, `26_make_ad2_meta.py` |
+| Metadata preparation for calibration images | `calzsad/metadata.py`, `scripts/23_make_calib_meta.py`, `scripts/26_make_ad2_meta.py` |
 | Run evaluation over classes, K, alpha and calibration seeds | `scripts/21_operational.py::eval_class`, `run_config`, `main` |
 | Print operational summaries | `scripts/22_operational_report.py` |
 
